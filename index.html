@@ -517,6 +517,7 @@
   .jard-line-row.head{ font-weight:800; color:var(--muted); font-size:9.5px; }
   .jard-line-row b{ font-family:'JetBrains Mono',monospace; }
   .jempty-warn{ background:#FBE9E5 !important; border-color:var(--red) !important; }
+  .jflat-table input.jdup-warn, .jflat-table input.jdup-warn.jgrid-selected{ background:#FFE08A !important; color:#8a1f11; font-weight:800; box-shadow:inset 0 0 0 2px #E8590C; border-radius:8px; }
 
   .jline-result-card{ background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:10px; }
   .jline-result-card .jr-top{ display:flex; justify-content:space-between; align-items:center; margin-bottom:9px; }
@@ -11145,6 +11146,26 @@ function updateJardFlatSummary(){
     total += normalizeNumber(q.value);
   }
   jardSumSet(cEl, rows); jardSumSet(tEl, total);
+  markJardDuplicateArticles();
+}
+/* تمييز الأرتيكل المكرر في عمود الأرتيكلات (أي كود اتكتب أكتر من مرة بيتلون كل تكراراته) */
+function markJardDuplicateArticles(){
+  const els = [], counts = new Map();
+  for(let i=0;i<JARD_FLAT_ROWS;i++){
+    const a = document.getElementById('jflat-article-'+i);
+    if(!a) continue;
+    els.push(a);
+    const k = a.value.trim().toUpperCase();
+    if(k !== '') counts.set(k, (counts.get(k)||0) + 1);
+  }
+  els.forEach(a => {
+    const k = a.value.trim().toUpperCase();
+    const dup = k !== '' && counts.get(k) > 1;
+    if(dup !== a.classList.contains('jdup-warn')){
+      a.classList.toggle('jdup-warn', dup);
+      a.title = dup ? 'أرتيكل مكرر' : '';
+    }
+  });
 }
 // تحديث فوري مع الكتابة + مراقبة خفيفة تلقط التغييرات اللي بتتعمل بالكود (سحب التعبئة، لصق، تراجع، تحميل جلسة)
 if(!window._jardSumTimer){
@@ -11717,11 +11738,32 @@ function printJardMissingField(fieldKey, fieldLabel, printTitle){
   });
   const linesOrdered = [...lineMap.keys()].sort((a,b)=>String(a).localeCompare(String(b),'en',{numeric:true}));
 
-  const cardsHtml = linesOrdered.map(line => {
+  // توزيع الكروت على أعمدة (الكارت بيروح لأقصر عمود) + اختيار عدد الأعمدة والتكبير/التصغير اللي يملّا الورقة الواحدة
+  const ROW_H = 15, HEAD_H = 38, GAP = 5, AVAIL_H = 610, AVAIL_W = 1030, MIN_CARD_W = 125, MAX_ZOOM = 2.4;
+  const cardH = n => n*ROW_H + HEAD_H;
+  const pack = cols => {
+    const colsArr = Array.from({length:cols}, () => ({h:0, items:[]}));
+    linesOrdered.forEach(line => {
+      const n = lineMap.get(line).length;
+      const c = colsArr.reduce((m,x) => x.h < m.h ? x : m, colsArr[0]);
+      c.items.push(line); c.h += cardH(n) + (c.items.length>1 ? GAP : 0);
+    });
+    return colsArr;
+  };
+  let best = null;
+  for(let cols=1; cols<=Math.min(8, linesOrdered.length); cols++){
+    const arr = pack(cols);
+    const h = Math.max(...arr.map(c=>c.h));
+    const z = Math.min(AVAIL_H / h, AVAIL_W / (cols*MIN_CARD_W), MAX_ZOOM);
+    if(!best || z > best.z + 0.02) best = {cols, z, arr};
+  }
+  const zoom = Math.max(0.35, best.z * 0.96).toFixed(3);
+
+  const cardHtml = line => {
     const items = lineMap.get(line);
     return `
-      <div class="power-print-card">
-        <table class="print-onepage power-print-table">
+      <div class="power-print-card hp-print-card" style="flex:none;max-width:none;width:100%;">
+        <table class="print-onepage hp-print-table">
           <thead>
             <tr><th colspan="3">خط ${line}</th></tr>
             <tr><th>أرتيكل</th><th>العدد</th><th>${fieldLabel}</th></tr>
@@ -11731,9 +11773,10 @@ function printJardMissingField(fieldKey, fieldLabel, printTitle){
           </tbody>
         </table>
       </div>`;
-  }).join('');
+  };
+  const cardsHtml = best.arr.map(c => `<div style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:${GAP}px;">${c.items.map(cardHtml).join('')}</div>`).join('');
 
-  const body = `<div class="power-print-grid">${cardsHtml}</div>`;
+  const body = `<div class="power-print-grid jard-missing-grid" style="zoom:${zoom};flex-wrap:nowrap;break-inside:auto;page-break-inside:auto;margin-bottom:0;">${cardsHtml}</div>`;
   document.getElementById('print-rank-output').innerHTML = buildPrintLayout(printTitle, `${hall} — من ${from} إلى ${to}`, body);
   document.body.classList.add('print-rank-only');
   document.getElementById('print-rank-output').classList.add('landscape-mode', 'hp-compact-print');
