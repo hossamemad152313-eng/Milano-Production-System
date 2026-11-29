@@ -517,6 +517,14 @@
   .jard-line-row.head{ font-weight:800; color:var(--muted); font-size:9.5px; }
   .jard-line-row b{ font-family:'JetBrains Mono',monospace; }
   .jempty-warn{ background:#FBE9E5 !important; border-color:var(--red) !important; }
+  /* ---------- أرتيكل اتسلّم قبل كده في فترة جرد تانية: لون أحمر + ⚠️ في رقم الصف + صندوق تفاصيل فوق الجدول ---------- */
+  .jflat-table input.jprev-warn, .jflat-table input.jprev-warn.jgrid-selected, .jflat-table input.jprev-warn.jgrid-active{ background:#FFD6D6 !important; color:#B3141A; font-weight:800; box-shadow:inset 0 0 0 2px #E31E24; border-radius:8px; cursor:help; }
+  .jflat-table td.jprev-num{ font-size:14px; cursor:help; }
+  .jprev-box{ margin:0 0 12px; padding:10px 12px; border:1.5px solid #E31E24; background:#FFF1F1; border-radius:12px; text-align:right; }
+  .jprev-title{ font-weight:800; color:#B3141A; font-size:13px; margin-bottom:6px; }
+  .jprev-item{ font-size:12.5px; line-height:1.9; color:#141418; }
+  .jprev-item b{ direction:ltr; unicode-bidi:embed; }
+  .jprev-row{ color:#7a7a84; font-size:11px; }
   .jflat-table input.jdup-warn, .jflat-table input.jdup-warn.jgrid-selected{ background:#FFE08A !important; color:#8a1f11; font-weight:800; box-shadow:inset 0 0 0 2px #E8590C; border-radius:8px; }
 
   .jline-result-card{ background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:10px; }
@@ -11126,6 +11134,7 @@ function renderJardFlatTable(){
       </tr>`;
   }
   body.innerHTML = rows;
+  __jprevSeen = new Set();
   if(!body._sumWired){ body._sumWired = true; ['input','change','keyup'].forEach(ev => body.addEventListener(ev, updateJardFlatSummary)); }
   jardGridInit();
   updateJardFlatSummary();
@@ -11169,6 +11178,77 @@ function markJardDuplicateArticles(){
       a.title = dup ? 'أرتيكل مكرر' : '';
     }
   });
+  try{ markJardPrevDelivered(); }catch(e){ console.warn('jprev', e); }
+}
+/* ---------- تنبيه: الأرتيكل ده اتسلّم قبل كده في فترة جرد تانية ----------
+   بيقارن كل أرتيكل مكتوب في الجدول بكل جلسات الجرد المحفوظة (كل الصالات والفترات) ما عدا الجلسة اللي بتتعدّل دلوقتي.
+   لو لقاه (بكمية أكبر من صفر): الخانة تتلوّن أحمر + ⚠️ مكان رقم الصف + صندوق فوق الجدول فيه الفترات + تنبيه (Toast). */
+var __jprevCache = {sig:'', ts:0, idx:null}, __jprevSeen = new Set();
+function jardFmtDate(d){ const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? (m[3] + '/' + m[2] + '/' + m[1]) : (d || ''); }
+function jardPrevText(periods, max){
+  max = max || 3;
+  const shown = periods.slice(0, max).map(p => `جرد ${p.hall} من ${jardFmtDate(p.from)} إلى ${jardFmtDate(p.to)} (تسليم ${fmtNum(p.qty)})`);
+  const more = periods.length - shown.length;
+  return shown.join(' • ') + (more > 0 ? ` • +${more} فترة تانية` : '');
+}
+function jardPrevIndex(){
+  const sig = (JARD || []).length + '|' + editingJardSessionId;
+  const now = Date.now();
+  if(__jprevCache.idx && __jprevCache.sig === sig && now - __jprevCache.ts < 2000) return __jprevCache.idx;
+  const acc = new Map();
+  (JARD || []).forEach(s => {
+    if(!s || !s.from || !s.to || s.id === editingJardSessionId) return;
+    (s.lines || []).forEach(l => (l.articles || []).forEach(a => {
+      const key = normArticleCode(a.code); if(!key) return;
+      const qty = normalizeNumber(a.qty); if(!(qty > 0)) return;
+      let per = acc.get(key); if(!per){ per = new Map(); acc.set(key, per); }
+      const pk = s.hall + '|' + s.from + '|' + s.to;
+      let e = per.get(pk); if(!e){ e = {hall:s.hall, from:s.from, to:s.to, qty:0}; per.set(pk, e); }
+      e.qty += qty;
+    }));
+  });
+  const idx = new Map();
+  acc.forEach((per, key) => idx.set(key, [...per.values()].sort((x, y) => y.to.localeCompare(x.to) || String(x.hall).localeCompare(String(y.hall)))));
+  __jprevCache = {sig, ts:now, idx};
+  return idx;
+}
+function markJardPrevDelivered(){
+  const body = document.getElementById('jard-flat-body'); if(!body) return;
+  const idx = jardPrevIndex();
+  const hits = [], fresh = [], seenNow = new Set();
+  for(let i = 0; i < JARD_FLAT_ROWS; i++){
+    const a = document.getElementById('jflat-article-' + i); if(!a) continue;
+    const numCell = body.rows[i] && body.rows[i].cells[0];
+    const key = normArticleCode(a.value);
+    const periods = key ? idx.get(key) : null;
+    if(periods){
+      const tip = '⚠️ الأرتيكل ده اتسلّم قبل كده — ' + jardPrevText(periods, 10);
+      if(!a.classList.contains('jprev-warn')) a.classList.add('jprev-warn');
+      if(a.title !== tip) a.title = tip;
+      if(numCell){ if(numCell.textContent !== '⚠️') numCell.textContent = '⚠️'; numCell.classList.add('jprev-num'); numCell.title = tip; }
+      hits.push({code:a.value.trim(), row:i + 1, periods});
+      const sk = i + '|' + key; seenNow.add(sk);
+      if(!__jprevSeen.has(sk)) fresh.push({code:a.value.trim(), periods});
+    } else if(a.classList.contains('jprev-warn')){
+      a.classList.remove('jprev-warn'); a.title = '';
+      if(numCell){ numCell.textContent = String(i + 1); numCell.classList.remove('jprev-num'); numCell.removeAttribute('title'); }
+    }
+  }
+  __jprevSeen = seenNow;
+  let box = document.getElementById('jprev-box');
+  if(!box){
+    const wrap = body.closest('.jflat-wrap'); if(!wrap || !wrap.parentNode) return;
+    box = document.createElement('div'); box.id = 'jprev-box'; wrap.parentNode.insertBefore(box, wrap);
+  }
+  let html = '';
+  if(hits.length){
+    html = `<div class="jprev-box"><div class="jprev-title">⚠️ ${hits.length === 1 ? 'أرتيكل واحد اتسلّم' : hits.length + ' أرتيكلات اتسلّموا'} قبل كده في فترات جرد تانية</div>` +
+      hits.slice(0, 8).map(h => `<div class="jprev-item"><b>${tdupEsc(h.code)}</b> <span class="jprev-row">(صف ${h.row})</span> — ${tdupEsc(jardPrevText(h.periods))}</div>`).join('') +
+      (hits.length > 8 ? `<div class="jprev-row">+${hits.length - 8} أرتيكل تاني متلوّنين في الجدول</div>` : '') + `</div>`;
+  }
+  if(box.__h !== html){ box.__h = html; box.innerHTML = html; }
+  if(fresh.length === 1) showToast('⚠️ الأرتيكل ' + fresh[0].code + ' اتسلّم قبل كده — ' + jardPrevText(fresh[0].periods, 1), true);
+  else if(fresh.length > 1) showToast('⚠️ ' + fresh.length + ' أرتيكلات اتسلّموا قبل كده في فترات جرد تانية — شوف الصندوق الأحمر فوق الجدول', true);
 }
 // تحديث فوري مع الكتابة + مراقبة خفيفة تلقط التغييرات اللي بتتعمل بالكود (سحب التعبئة، لصق، تراجع، تحميل جلسة)
 if(!window._jardSumTimer){
@@ -14733,15 +14813,16 @@ function execExtraSectionsHtml(plan, l, execLine){
 
   // (3) شغل الأرض بتاع الفترة اللي بعدها (من خطة الفترة الجاية لنفس الصالة والخط)
   const next = execNextPlan(plan);
+  const buildNext = (field, label) => {
   let nextHtml = '';
   if(!next){
     nextHtml = `<div class="texec-x"><div class="texec-x-muted">⏭️ لسه مفيش تارجت مسجّل للفترة اللي بعد كده لصالة ${tdupEsc(plan.hall)}.</div></div>`;
   } else {
     const nl = (next.lines||[]).find(x => Number(x.line) === Number(l.line));
-    const nfw = nl ? (nl.floorWork||[]).filter(r => r && (r.article || r.qty)) : [];
-    const head = `⏭️ شغل الأرض في الفترة اللي بعدها (${tdupEsc(next.from)} → ${tdupEsc(next.to)})`;
+    const nfw = nl ? (nl[field]||[]).filter(r => r && (r.article || r.qty)) : [];
+    const head = `⏭️ ${label} في الفترة اللي بعدها (${tdupEsc(next.from)} → ${tdupEsc(next.to)})`;
     if(!nl) nextHtml = `<div class="texec-x"><div class="texec-x-title">${head}</div><div class="texec-x-muted">الخط ${tdupEsc(l.line)} مش موجود في تارجت الفترة دي.</div></div>`;
-    else if(!nfw.length) nextHtml = `<div class="texec-x"><div class="texec-x-title">${head}</div><div class="texec-x-muted">مفيش شغل أرض مسجّل للخط ده في الفترة دي.</div></div>`;
+    else if(!nfw.length) nextHtml = `<div class="texec-x"><div class="texec-x-title">${head}</div><div class="texec-x-muted">مفيش ${label} مسجّل للخط ده في الفترة دي.</div></div>`;
     else {
       // تنبيه: لو نفس الأرتيكل اتحسب عندنا قبل كده (احسبه في اتسلّمت، أو اتعلّم "تم" في التارجت) نوضّح ده جنب صف شغل الأرض
       const countedExtra = new Map();
@@ -14793,7 +14874,10 @@ function execExtraSectionsHtml(plan, l, execLine){
     </div>`;
     }
   }
-  return extrasHtml + nextHtml;
+  return nextHtml;
+  };
+  if(!next) return extrasHtml + buildNext('floorWork', 'شغل الأرض');
+  return extrasHtml + buildNext('floorWork', 'شغل الأرض') + buildNext('lineWork', 'شغل الخط');
 }
 function toggleExecExtra(planId, lineNum, enc, cbEl){
   if(!execCanEdit()){ cbEl.checked = !cbEl.checked; showToast('🔒 مفيش صلاحية تعديل'); return; }
@@ -16670,6 +16754,7 @@ bootApp();
   html body table.jflat-table.jd-compact input::-webkit-outer-spin-button, html body table.jflat-table.jd-compact input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
   html body table.jflat-table.jd-compact input:focus{ background:#fdecec !important; outline:2px solid #D93025 !important; outline-offset:-2px; }
   html body table.jflat-table.jd-compact input.jdup-warn{ background:#FFE08A !important; }
+  html body table.jflat-table.jd-compact input.jprev-warn{ background:#FFD6D6 !important; }
 
   /* كروت الخطوط (مشرف/تارجت/إنتاج/عجز/إبر): أصغر وأرتب */
   html body #jard-lines-container{ display:grid !important; grid-template-columns:1fr !important; gap:8px !important; }
