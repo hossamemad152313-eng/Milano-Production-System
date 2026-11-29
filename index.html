@@ -11214,6 +11214,7 @@ function jardPrevIndex(){
 }
 function markJardPrevDelivered(){
   const body = document.getElementById('jard-flat-body'); if(!body) return;
+  if(window.__jardSaving) return; // أثناء الحفظ: ما نعملش مقارنة ولا نطلّع تنبيه
   const idx = jardPrevIndex();
   const hits = [], fresh = [], seenNow = new Set();
   for(let i = 0; i < JARD_FLAT_ROWS; i++){
@@ -11770,20 +11771,23 @@ async function saveJardSession(){
   const unmatched = flatRows.filter(r => !lines.some(l=>l.line===r.line));
   if(unmatched.length){ showToast(`⚠️ في ${unmatched.length} صف كتبت فيهم رقم خط مش موجود في الصالة دي — اتجاهلوا`); }
 
-  if(editingJardSessionId){
-    const idx = JARD.findIndex(s=>s.id===editingJardSessionId);
-    if(idx>-1) JARD[idx] = {...JARD[idx], hall, from, to, hallManager, hallTargetDeliveries, lines};
-    editingJardSessionId = null;
-    await saveJard();
-    showToast('✅ اتحفظ التعديل على الجرد');
-  } else {
-    JARD.push({
-      id: 'j'+Date.now()+Math.random().toString(36).slice(2,6),
-      hall, from, to, hallManager, hallTargetDeliveries, lines, enteredBy: currentUser.user, ts: new Date().toISOString()
-    });
-    await saveJard();
-    showToast(`✅ اتحفظ جرد ${hall} من ${from} إلى ${to}`);
-  }
+  window.__jardSaving = true; // بيوقّف تنبيه "اتسلّم قبل كده" أثناء الحفظ (عشان الجلسة اللي بتتحفظ ماتتقارنش بنفسها)
+  try{
+    if(editingJardSessionId){
+      const idx = JARD.findIndex(s=>s.id===editingJardSessionId);
+      if(idx>-1) JARD[idx] = {...JARD[idx], hall, from, to, hallManager, hallTargetDeliveries, lines};
+      editingJardSessionId = null;
+      await saveJard();
+      showToast('✅ اتحفظ التعديل على الجرد');
+    } else {
+      JARD.push({
+        id: 'j'+Date.now()+Math.random().toString(36).slice(2,6),
+        hall, from, to, hallManager, hallTargetDeliveries, lines, enteredBy: currentUser.user, ts: new Date().toISOString()
+      });
+      await saveJard();
+      showToast(`✅ اتحفظ جرد ${hall} من ${from} إلى ${to}`);
+    }
+  } finally { window.__jardSaving = false; }
   renderJardTab();
 }
 function cancelJardEdit(){
