@@ -12520,8 +12520,8 @@ function renderJardDashboardFilters(){
           <span class="jd-tag">⚖️ فترة تانية</span>
           <label class="jd-i"><span>من</span><input type="date" id="jf-cmp-from"></label>
           <label class="jd-i"><span>إلى</span><input type="date" id="jf-cmp-to"></label>
-          <label class="jd-i jd-nm"><input type="text" id="jf-lbl1" placeholder="اسم الفترة 1 (مثلاً سبتمبر)" title="اسم الفترة 1"></label>
-          <label class="jd-i jd-nm"><input type="text" id="jf-lbl2" placeholder="اسم الفترة 2 (مثلاً أكتوبر)" title="اسم الفترة 2"></label>
+          <label class="jd-i jd-nm"><input type="text" id="jf-lbl1" placeholder="اسم ف1" title="اسم الفترة 1"></label>
+          <label class="jd-i jd-nm"><input type="text" id="jf-lbl2" placeholder="اسم ف2" title="اسم الفترة 2"></label>
           <button type="button" class="jd-clear" title="امسح المقارنة" aria-label="امسح المقارنة" onclick="jardClearCompare()">✖</button>
         </div>
         <div class="jd-acts">
@@ -19614,6 +19614,338 @@ html body .rowcard:focus-within, html body .op-row:focus-within, html body .user
 }
 </style>
 <style id="execQtyColFix">html body:not(#_a):not(#_b):not(#_c):not(#_d) .ttab-exec td:nth-child(2) input{ min-width:0 !important; padding-left:4px !important; padding-right:4px !important; text-overflow:clip !important; }</style>
+<script id="periodMonthJs">
+/* ===== تحديد "الشهر" لفترات الجرد وخطط التارجت =====
+   كل فترة (من→إلى) تقدر تعلّم عليها شهر (مثلاً نوفمبر 2026). بعد كده في الطباعة/التقارير تختار الشهر
+   فيتحدد من/إلى تلقائي من الفترات المعلّم عليها. الحقل بيتحفظ جوه نفس مستند الفترة (month = "YYYY-MM"). */
+(function(){
+  var MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  function label(m){ var p = String(m||'').split('-'); if(p.length!==2) return ''; var i = parseInt(p[1],10)-1; return (MONTHS[i]||p[1]) + ' ' + p[0]; }
+  function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  var CFG = {
+    jard:   { arr:function(){ return JARD; }, listId:'jard-sessions-list', ids:{hall:['jlist-hall','jard-hall'], from:['jlist-from','jard-from'], to:['jlist-to','jard-to']},
+              edit:'editJardSession', del:'deleteJardSession', can:function(){ return typeof jardCanEdit==='function' && jardCanEdit(); },
+              save:function(items){ return saveJard(); }, noun:'جرد' },
+    target: { arr:function(){ return TARGET_PLANS; }, listId:'target-plans-list', ids:{hall:['tplist-hall','target-hall'], from:['tplist-from','target-from'], to:['tplist-to','target-to']},
+              edit:'editTargetPlan', del:'deleteTargetPlan', can:function(){ return typeof targetCanEdit==='function' && targetCanEdit(); },
+              save:function(items){ return items.reduce(function(p,it){ return p.then(function(){ return saveTargetPlanRecord(it); }); }, Promise.resolve()); }, noun:'تارجت' }
+  };
+  var ST = { jard:{mode:false, sel:new Set(), open:new Set()}, target:{mode:false, sel:new Set(), open:new Set()} };
+
+  function val(ids){ for(var i=0;i<ids.length;i++){ var e=document.getElementById(ids[i]); if(e) return e.value; } return ''; }
+  function monthsOf(kind){
+    var map = {};
+    CFG[kind].arr().forEach(function(x){ if(x.month){ (map[x.month] = map[x.month] || new Set()).add(x.from+'|'+x.to); } });
+    return Object.keys(map).sort().reverse().map(function(m){ return {m:m, n:map[m].size}; });
+  }
+  function monthRange(kind, m){
+    var items = CFG[kind].arr().filter(function(x){ return x.month === m; });
+    if(!items.length) return null;
+    var from = items.map(function(x){return x.from;}).sort()[0];
+    var to = items.map(function(x){return x.to;}).sort().slice(-1)[0];
+    return {from:from, to:to};
+  }
+
+  /* ---------- القائمة ---------- */
+  function findItem(kind, id){ return CFG[kind].arr().filter(function(x){ return x.id === id; })[0]; }
+  function rowHtml(kind, x){
+    var c = CFG[kind], st = ST[kind], locked = !!x.month;
+    var sub = (x.from||'').slice(0,4) + ' · ' + ((x.lines||[]).length) + ' خط · ' + esc(x.enteredBy||'-');
+    var cb = locked ? '' : '<input type="checkbox" class="pm-cb" ' + (st.sel.has(x.id)?'checked':'') + ' onclick="event.stopPropagation();pmToggleOne(\''+kind+'\',\''+x.id+'\',this.checked)">';
+    return '<div class="jfile-row' + (st.sel.has(x.id) ? ' pm-sel' : '') + (locked ? ' pm-locked' : '') + '" data-id="'+esc(x.id)+'" onclick="pmRowClick(\''+kind+'\',\''+x.id+'\')" title="'+esc(x.from+' → '+x.to)+'">'
+      + cb + '<span class="jfile-ico">🗂️</span>'
+      + '<span class="jfile-name">' + esc((x.from||'').slice(5)) + ' → ' + esc((x.to||'').slice(5)) + '<small>' + sub + '</small></span>'
+      + '<span class="jfile-act"><button class="op-btn" onclick="event.stopPropagation();'+c.edit+'(\''+x.id+'\')">✏️</button>'
+      + '<button class="op-btn" onclick="event.stopPropagation();'+c.del+'(\''+x.id+'\')">🗑️</button></span></div>';
+  }
+  function folderHtml(kind, h, m, arr, force){
+    var key = h + '|' + m, open = force || ST[kind].open.has(key);
+    return '<details class="pm-folder" data-key="'+esc(key)+'" data-h="'+esc(h)+'" data-m="'+esc(m)+'"' + (open ? ' open' : '') + '>'
+      + '<summary><span>📁</span><span class="pm-fn">شهر ' + esc(label(m)) + '</span><span class="count">(' + arr.length + ' ملف)</span>'
+      + '<button type="button" class="pm-unlink" title="فك الشهر عن ملفات الفولدر ده" onclick="event.preventDefault();event.stopPropagation();pmUnlink(\''+kind+'\',this)">✖ فك</button></summary>'
+      + '<div class="pm-fbody">' + arr.map(function(x){ return rowHtml(kind, x); }).join('') + '</div></details>';
+  }
+  /* حفظ/استرجاع أماكن السكرول عشان القايمة متطلعش لفوق بعد أي تحديث */
+  function snapScroll(list){
+    var s = {y: window.scrollY, h:{}};
+    list.querySelectorAll('.jhall-card').forEach(function(card){
+      var t = card.querySelector('.jhall-title'), f = card.querySelector('.jhall-files');
+      if(t && f) s.h[t.textContent.replace(/\(.*$/,'').trim()] = f.scrollTop;
+    });
+    return s;
+  }
+  function restoreScroll(list, s){
+    if(typeof fitJhallCards === 'function') fitJhallCards();
+    list.querySelectorAll('.jhall-card').forEach(function(card){
+      var t = card.querySelector('.jhall-title'), f = card.querySelector('.jhall-files');
+      if(t && f) f.scrollTop = s.h[t.textContent.replace(/\(.*$/,'').trim()] || 0;
+    });
+    window.scrollTo(0, s.y);
+  }
+  function syncSel(kind){
+    var list = document.getElementById(CFG[kind].listId); if(!list) return;
+    list.querySelectorAll('.jfile-row[data-id]').forEach(function(row){
+      var on = ST[kind].sel.has(row.getAttribute('data-id'));
+      row.classList.toggle('pm-sel', on);
+      var cb = row.querySelector('.pm-cb'); if(cb) cb.checked = on;
+    });
+    updateCount(kind);
+  }
+  function renderList(kind){
+    var c = CFG[kind], list = document.getElementById(c.listId);
+    if(!list) return;
+    if(!list.__pmT){
+      list.__pmT = 1;
+      list.addEventListener('toggle', function(e){
+        var d = e.target;
+        if(d && d.classList && d.classList.contains('pm-folder')){
+          var k = d.getAttribute('data-key'); if(d.open) ST[kind].open.add(k); else ST[kind].open.delete(k);
+        }
+      }, true);
+    }
+    var hall = val(c.ids.hall), from = val(c.ids.from), to = val(c.ids.to);
+    var mf = (document.getElementById('pm-filter-'+kind)||{}).value || '';
+    var items = c.arr().slice();
+    if(hall && hall !== '__ALL__') items = items.filter(function(x){ return x.hall === hall; });
+    if(from && to) items = items.filter(function(x){ return x.from <= to && x.to >= from; });
+    if(mf === '__none__') items = items.filter(function(x){ return !x.month; });
+    else if(mf) items = items.filter(function(x){ return x.month === mf; });
+    items.sort(function(a,b){ return String(b.from).localeCompare(String(a.from)); });
+    window['__pmVisible_'+kind] = items.filter(function(x){ return !x.month; }).map(function(x){ return x.id; });
+    var snap = snapScroll(list);
+    if(!items.length){ list.innerHTML = '<div class="empty-state">مفيش ' + (kind==='jard'?'جرد متسجل':'خطط تارجت متسجلة') + ' للصالة والفترة دي</div>'; updateCount(kind); return; }
+    var byHall = {}; items.forEach(function(x){ (byHall[x.hall] = byHall[x.hall] || []).push(x); });
+    var force = !!mf && mf !== '__none__';
+    list.innerHTML = Object.keys(byHall).sort().map(function(h){
+      var all = byHall[h], byM = {};
+      all.forEach(function(x){ if(x.month) (byM[x.month] = byM[x.month] || []).push(x); });
+      var folders = Object.keys(byM).sort().reverse().map(function(m){ return folderHtml(kind, h, m, byM[m], force); }).join('');
+      var loose = all.filter(function(x){ return !x.month; }).map(function(x){ return rowHtml(kind, x); }).join('');
+      return '<div class="jhall-card"><div class="jhall-title">🏭 ' + esc(h) + ' <span class="count">(' + all.length + ' ملف)</span></div><div class="jhall-files">' + loose + folders + '</div></div>';
+    }).join('');
+    updateCount(kind);
+    restoreScroll(list, snap);
+  }
+  function updateCount(kind){ var e = document.getElementById('pm-count-'+kind); if(e) e.textContent = ST[kind].sel.size; }
+
+  function filterOptions(kind, keep){
+    var opts = '<option value="">كل الشهور</option><option value="__none__">⚠️ بدون شهر</option>'
+      + monthsOf(kind).map(function(o){ return '<option value="'+o.m+'">'+label(o.m)+' ('+o.n+' فترات)</option>'; }).join('');
+    var sel = document.getElementById('pm-filter-'+kind);
+    if(sel){ sel.innerHTML = opts; sel.value = keep || ''; if(sel.value !== (keep||'')) sel.value = ''; }
+    return opts;
+  }
+  /* الأدوات بتتحط جوه نفس صف الفلتر (من/إلى/الصالة) بنفس شكل الخانات والزراير — صف واحد */
+  function injectToolbar(kind){
+    var c = CFG[kind], list = document.getElementById(c.listId);
+    if(!list || document.getElementById('pm-filter-'+kind)) return;
+    var hallEl = null;
+    c.ids.hall.forEach(function(id){ if(!hallEl) hallEl = document.getElementById(id); });
+    var g3 = hallEl ? hallEl.closest('.grid3') : null;
+    if(!g3){
+      list.insertAdjacentHTML('beforebegin', '<div class="entry-header-box eh-compact"><div class="grid3"></div></div>');
+      g3 = list.previousElementSibling.querySelector('.grid3'); hallEl = null;
+    }
+    ST[kind].mode = false; ST[kind].sel.clear(); list.classList.remove('pm-mode');
+    g3.classList.add('pm-one');
+    var canEdit = c.can(), hallDiv = hallEl ? hallEl.parentElement : null;
+    var now = new Date(), defM = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0');
+    var pen = '<button type="button" class="pm-pen" id="pm-toggle-'+kind+'" onclick="pmToggleMode(\''+kind+'\')" title="تعليم الفترات بشهر">✏️</button>';
+    if(canEdit && hallDiv) hallDiv.insertAdjacentHTML('beforeend', pen);
+    var html = (canEdit && !hallDiv ? pen : '')
+      + '<div><label>🗓️ الشهر</label><select id="pm-filter-'+kind+'" onchange="pmRerender(\''+kind+'\')"></select></div>';
+    if(canEdit){
+      html += '<div class="pm-edit-only" hidden><label>🏷️ تعليم</label><input type="month" id="pm-month-'+kind+'" value="'+defM+'" title="الشهر اللي هتنسب له الفترات المحددة"></div>'
+        + '<button type="button" class="apply-btn pm-go pm-edit-only" hidden onclick="pmApply(\''+kind+'\')">✔ طبّق (<b id="pm-count-'+kind+'">0</b>)</button>'
+        + '<button type="button" class="apply-btn pm-edit-only" hidden onclick="pmSelectSame(\''+kind+'\')" title="لو علّمت فترة في صالة، بيعلّم نفس الفترة (نفس من/إلى) في باقي الصالات">↔ نفس الفترات</button>'
+        + '<button type="button" class="apply-btn pm-edit-only" hidden onclick="pmSelectAll(\''+kind+'\')">حدد الكل</button>';
+    }
+    if(hallDiv) hallDiv.insertAdjacentHTML('afterend', html); else g3.insertAdjacentHTML('beforeend', html);
+    filterOptions(kind, '');
+  }
+  window.pmRerender = function(kind){ renderList(kind); };
+  window.pmToggleMode = function(kind){
+    var st = ST[kind]; st.mode = !st.mode; st.sel.clear();
+    var f = document.getElementById('pm-filter-'+kind), g3 = f ? f.closest('.grid3') : null;
+    if(g3) g3.querySelectorAll('.pm-edit-only').forEach(function(e){ e.hidden = !st.mode; });
+    var b = document.getElementById('pm-toggle-'+kind); if(b) b.classList.toggle('pm-on', st.mode);
+    var list = document.getElementById(CFG[kind].listId); if(list) list.classList.toggle('pm-mode', st.mode);
+    syncSel(kind);
+  };
+  /* التعليم بيتم مكانه من غير إعادة رسم القايمة — فمفيش سكرول ولا قفز لفوق */
+  window.pmRowClick = function(kind, id){
+    if(ST[kind].mode){
+      var x = findItem(kind, id);
+      if(x && x.month){ showToast('🔒 الملف ده معلّم عليه شهر بالفعل — دوس ✖ فك على الفولدر لو عايز تغيّره'); return; }
+      var s = ST[kind].sel; if(s.has(id)) s.delete(id); else s.add(id);
+      syncSel(kind);
+    } else window[CFG[kind].edit](id);
+  };
+  window.pmToggleOne = function(kind, id, on){ var s = ST[kind].sel; if(on) s.add(id); else s.delete(id); syncSel(kind); };
+  window.pmSelectAll = function(kind){ (window['__pmVisible_'+kind]||[]).forEach(function(id){ ST[kind].sel.add(id); }); syncSel(kind); };
+  window.pmSelectSame = function(kind){
+    var arr = CFG[kind].arr(), keys = new Set();
+    arr.forEach(function(x){ if(ST[kind].sel.has(x.id)) keys.add(x.from+'|'+x.to); });
+    if(!keys.size){ showToast('⚠️ علّم فترة واحدة الأول'); return; }
+    arr.forEach(function(x){ if(!x.month && keys.has(x.from+'|'+x.to)) ST[kind].sel.add(x.id); });
+    syncSel(kind);
+  };
+  function otherKind(kind){ return kind === 'jard' ? 'target' : 'jard'; }
+  /* نفس الشهر بيتطبق/بيتشال على الفترة المقابلة (نفس الصالة ونفس من/إلى) في التاني: جرد <-> تارجت */
+  async function syncOther(kind, items, month){
+    try{
+      var ok2 = otherKind(kind), arr = CFG[ok2].arr();
+      if(!Array.isArray(arr)) return 0;
+      var twins = arr.filter(function(y){
+        var same = items.some(function(x){ return x.hall === y.hall && x.from === y.from && x.to === y.to; });
+        return same && (month ? !y.month : true);
+      });
+      if(!month) twins = twins.filter(function(y){ return y.month === window.__pmUnlinkMonth; });
+      if(!twins.length) return 0;
+      var prev = twins.map(function(y){ return y.month; });
+      twins.forEach(function(y){ if(month) y.month = month; else delete y.month; });
+      var r = await CFG[ok2].save(twins);
+      if(r === false){ twins.forEach(function(y,i){ if(prev[i]) y.month = prev[i]; else delete y.month; }); return 0; }
+      if(month) twins.forEach(function(y){ ST[ok2].open.add(y.hall + '|' + month); });
+      return twins.length;
+    }catch(e){ console.error('pm sync', e); return 0; }
+  }
+  /* لو الفترة معلّم عليها شهر في الجانب التاني (نفس الصالة ونفس من/إلى) وهنا لسه من غير شهر: بتتزامن تلقائي */
+  function autoSync(kind){
+    try{
+      if(!CFG[kind].can()) return 0;
+      var o = otherKind(kind), mine = CFG[kind].arr(), theirs = CFG[o].arr();
+      if(!Array.isArray(mine) || !Array.isArray(theirs)) return 0;
+      var idx = {}; theirs.forEach(function(y){ if(y.month) idx[y.hall+'|'+y.from+'|'+y.to] = y.month; });
+      var ch = mine.filter(function(x){ var m = x.month ? '' : idx[x.hall+'|'+x.from+'|'+x.to]; if(m){ x.month = m; return true; } return false; });
+      if(ch.length) Promise.resolve(CFG[kind].save(ch)).then(function(r){ if(r !== false) showToast('🔄 اتزامن ' + ch.length + ' ملف مع ' + CFG[o].noun); });
+      return ch.length;
+    }catch(e){ console.error('pm autosync', e); return 0; }
+  }
+  async function commit(kind, month){
+    var st = ST[kind], items = CFG[kind].arr().filter(function(x){ return st.sel.has(x.id) && !x.month; });
+    if(!items.length){ showToast('⚠️ مفيش فترات متعلّم عليها'); return; }
+    items.forEach(function(x){ x.month = month; });
+    var ok = await CFG[kind].save(items);
+    if(ok === false){ items.forEach(function(x){ delete x.month; }); return; }
+    items.forEach(function(x){ st.open.add(x.hall + '|' + month); });
+    var twin = await syncOther(kind, items, month);
+    showToast('✅ اتنسب ' + items.length + ' ملف لشهر ' + label(month) + (twin ? ' (+' + twin + ' في ' + CFG[otherKind(kind)].noun + ')' : ''));
+    st.sel.clear();
+    var f = document.getElementById('pm-filter-'+kind), keep = f ? f.value : '';
+    filterOptions(kind, keep); pmRerender(kind);
+  }
+  window.pmApply = function(kind){
+    var m = (document.getElementById('pm-month-'+kind)||{}).value;
+    if(!/^\d{4}-\d{2}$/.test(m||'')){ showToast('⚠️ اختار الشهر الأول'); return; }
+    commit(kind, m);
+  };
+  /* فك الشهر عن فولدر كامل */
+  window.pmUnlink = async function(kind, btn){
+    var d = btn.closest('.pm-folder'); if(!d) return;
+    var h = d.getAttribute('data-h'), m = d.getAttribute('data-m');
+    var items = CFG[kind].arr().filter(function(x){ return x.hall === h && x.month === m; });
+    if(!items.length) return;
+    if(!confirm('فك شهر ' + label(m) + ' عن ' + items.length + ' ملف في ' + h + '؟')) return;
+    items.forEach(function(x){ delete x.month; });
+    var ok = await CFG[kind].save(items);
+    if(ok === false){ items.forEach(function(x){ x.month = m; }); return; }
+    ST[kind].open.delete(h + '|' + m);
+    window.__pmUnlinkMonth = m;
+    var twin = await syncOther(kind, items, '');
+    showToast('✅ اتشال الشهر من ' + items.length + ' ملف' + (twin ? ' (+' + twin + ' في ' + CFG[otherKind(kind)].noun + ')' : ''));
+    var f = document.getElementById('pm-filter-'+kind), keep = f ? f.value : '';
+    filterOptions(kind, keep); pmRerender(kind);
+  };
+
+  
+/* ---------- اختيار الشهر في شاشات الطباعة/التقارير ---------- */
+  function pickerHtml(kind, id, onch){
+    var opts = '<option value="">— شهر —</option>' + monthsOf(kind).map(function(o){ return '<option value="'+o.m+'" title="'+o.n+' فترات">'+label(o.m)+'</option>'; }).join('');
+    return '<label class="jd-i tg-i pm-pick" title="اختار شهر: بيحدد من/إلى تلقائي من الفترات المعلّم عليها"><span>🗓️</span><select id="'+id+'" onchange="'+onch+'">'+opts+'</select></label>';
+  }
+  window.pmPick = function(kind, fromId, toId, applyName, selId){
+    var m = document.getElementById(selId).value;
+    if(!m) return;
+    var r = monthRange(kind, m);
+    if(!r){ showToast('⚠️ مفيش فترات معلّم عليها الشهر ده'); return; }
+    var a = document.getElementById(fromId), b = document.getElementById(toId);
+    if(a) a.value = r.from; if(b) b.value = r.to;
+    [a,b].forEach(function(e){ if(e) e.dispatchEvent(new Event('change',{bubbles:true})); });
+    if(applyName && typeof window[applyName]==='function') window[applyName]();
+    showToast('🗓️ ' + label(m) + ': من ' + r.from + ' إلى ' + r.to);
+  };
+  function resetOnManual(fromId, toId, selId){
+    [fromId,toId].forEach(function(id){ var e = document.getElementById(id); if(e) e.addEventListener('input', function(){ var s = document.getElementById(selId); if(s) s.value=''; }); });
+  }
+  function addPicker(kind, anchorSel, selId, fromId, toId, applyName){
+    var host = document.querySelector(anchorSel);
+    if(!host || document.getElementById(selId)) return;
+    var from = document.getElementById(fromId); if(!from) return;
+    var lbl = from.closest('label') || from;
+    lbl.insertAdjacentHTML('beforebegin', pickerHtml(kind, selId, "pmPick('"+kind+"','"+fromId+"','"+toId+"','"+(applyName||'')+"','"+selId+"')"));
+    resetOnManual(fromId, toId, selId);
+  }
+
+  /* ---------- تغليف الدوال الأصلية ---------- */
+  function wrap(name, after){
+    var orig = window[name]; if(typeof orig !== 'function' || orig.__pm) return;
+    var w = function(){ var r = orig.apply(this, arguments); try{ after.apply(this, arguments); }catch(e){ console.error('pm:'+name, e); } return r; };
+    w.__pm = true; window[name] = w;
+  }
+  window.renderJardSessionsList = (function(){ var f = function(){ renderList('jard'); if(typeof fitJhallCards==='function') fitJhallCards(); }; f.__pm = true; return f; })();
+  window.renderTargetPlansList = (function(){ var f = function(){ renderList('target'); if(typeof fitJhallCards==='function') fitJhallCards(); }; f.__pm = true; return f; })();
+  wrap('renderJardSessionsTab', function(){ autoSync('jard'); injectToolbar('jard'); renderList('jard'); fitJhallCards(); });
+  wrap('renderTargetPlansTab',  function(){ autoSync('target'); injectToolbar('target'); renderList('target'); fitJhallCards(); });
+  wrap('renderJardDashboardFilters', function(){ addPicker('jard', '#jard-dashboard', 'jf-month', 'jf-from', 'jf-to', 'applyJardFilter'); });
+  wrap('renderTargetTab',     function(){ addPicker('target', '#main-content', 'tf-month', 'tf-from', 'tf-to', 'applyTargetFilter'); });
+  wrap('renderTargetExecTab', function(){ addPicker('target', '#main-content', 'tex-month', 'tex-from', 'tex-to', 'applyTargetExecFilter'); });
+
+  var css = document.createElement('style');
+  css.textContent = '.pm-edit-only[hidden]{display:none !important}'
+    + 'html body .entry-header-box.eh-compact:has(> .grid3.pm-one){flex-wrap:nowrap}'
+    + 'html body .entry-header-box.eh-compact > .grid3.pm-one{flex-wrap:nowrap !important;overflow-x:auto;min-width:0;scrollbar-width:thin;align-items:center}'
+    + 'html body .entry-header-box.eh-compact > .grid3.pm-one > div{flex:1 1 0 !important;min-width:112px}'
+    + 'html body .entry-header-box.eh-compact > .grid3.pm-one > .apply-btn{white-space:nowrap;border:1px solid #3a3a40}'
+    + 'html body .entry-header-box.eh-compact > .grid3.pm-one > .apply-btn.pm-go{background:var(--amber);border-color:var(--amber)}'
+    + '.grid3.pm-one > div > select{flex:1 1 auto;min-width:0}'
+    + '.pm-pen{flex:0 0 auto;width:34px;height:34px;border-radius:999px;border:1px solid #3a3a40;background:#1c1c20;color:#fff;cursor:pointer;font-size:14px;padding:0;line-height:1}'
+    + '.pm-pen.pm-on{background:var(--amber);border-color:var(--amber)}'
+    + '.pm-cb{display:none}.pm-mode .pm-cb{display:inline-block;width:15px;height:15px;flex:none;margin:0;accent-color:var(--amber)}'
+    + '.jfile-row.pm-sel{background:#fdecec;outline:2px solid var(--amber);outline-offset:-2px}'
+    + '.pm-mode .jfile-row.pm-locked{cursor:default}'
+    + '.pm-folder{margin:2px 0 4px;border:1px solid var(--line);border-radius:10px;background:#FBF9F3}'
+    + '.pm-folder>summary{list-style:none;display:flex;align-items:center;gap:6px;padding:6px 8px;cursor:pointer;font-size:12px;font-weight:800;color:var(--navy)}'
+    + '.pm-folder>summary::-webkit-details-marker{display:none}'
+    + '.pm-folder>summary::after{content:"▾";margin-inline-start:auto;font-size:10px;color:var(--muted);transition:transform .15s}'
+    + '.pm-folder:not([open])>summary::after{transform:rotate(90deg)}'
+    + '.pm-folder .count{font-size:10px;color:var(--muted);font-weight:700}'
+    + '.pm-unlink{display:none}.pm-mode .pm-unlink{display:inline-block;border:1px solid var(--line);background:#F6F3EA;border-radius:8px;padding:1px 7px;font-size:10.5px;font-weight:800;color:#7a1f1f;cursor:pointer}'
+    + '.pm-fbody{padding:2px 4px 4px}'
+    + 'html body:not(#_a):not(#_b):not(#_c):not(#_d) #jard-dashboard .jd-compact{padding:6px 8px !important;gap:0 !important}'
+    + 'html body:not(#_a):not(#_b):not(#_c):not(#_d) #jard-dashboard .jd-row{display:flex !important;flex-wrap:nowrap !important;align-items:center !important;gap:6px !important;flex:1 1 100% !important;min-width:0 !important;overflow:visible !important}'
+    + 'html body:not(#_a):not(#_b):not(#_c):not(#_d) #jard-dashboard .jd-g{display:flex !important;flex-wrap:nowrap !important;align-items:center !important;gap:4px !important;overflow:visible !important;min-width:0 !important}'
+    + 'html body:not(#_a):not(#_b):not(#_c):not(#_d) #jard-dashboard .jd-main{flex:0 1 auto !important}'
+    + 'html body:not(#_a):not(#_b):not(#_c):not(#_d) #jard-dashboard .jd-cmp{flex:1 1 auto !important;padding:2px 6px !important}'
+    + 'html body:not(#_a):not(#_b):not(#_c):not(#_d) #jard-dashboard .jd-acts{flex:0 0 auto !important;margin:0 !important;gap:4px !important;flex-wrap:nowrap !important}'
+    + 'html body:not(#_a):not(#_b):not(#_c):not(#_d) #jard-dashboard .jd-tag{font-size:11px !important;white-space:nowrap}'
+    + 'html body:not(#_a):not(#_b):not(#_c):not(#_d) #jard-dashboard .jd-i{flex:0 0 auto !important;min-width:0 !important;gap:3px !important}'
+    + 'html body:not(#_a):not(#_b):not(#_c):not(#_d) #jard-dashboard .jd-i > span{font-size:10.5px !important}'
+    + 'html body:not(#_a):not(#_b):not(#_c):not(#_d) #jard-dashboard .jd-i input, html body:not(#_a):not(#_b):not(#_c):not(#_d) #jard-dashboard .jd-i select{height:30px !important;min-height:30px !important;font-size:11px !important;padding:0 4px !important;text-align:center;text-overflow:clip}'
+    + 'html body:not(#_a):not(#_b):not(#_c):not(#_d) #jard-dashboard .jd-i input[type=date]{flex:0 1 104px !important;width:104px !important;min-width:86px !important}'
+    + 'html body:not(#_a):not(#_b):not(#_c):not(#_d) #jard-dashboard .jd-i input[type=date]::-webkit-calendar-picker-indicator{display:none}'
+    + 'html body:not(#_a):not(#_b):not(#_c):not(#_d) #jard-dashboard .jd-i select#jf-hall{flex:0 1 88px !important;width:88px !important;min-width:70px !important}'
+    + 'html body:not(#_a):not(#_b):not(#_c):not(#_d) #jard-dashboard .jd-i.pm-pick select{flex:0 1 100px !important;width:100px !important;min-width:80px !important}'
+    + 'html body:not(#_a):not(#_b):not(#_c):not(#_d) #jard-dashboard .jd-i.jd-nm{flex:1 1 64px !important;min-width:56px !important}'
+    + 'html body:not(#_a):not(#_b):not(#_c):not(#_d) #jard-dashboard .jd-i.jd-nm input{width:100% !important}'
+    + 'html body:not(#_a):not(#_b):not(#_c):not(#_d) #jard-dashboard .jd-clear{flex:0 0 24px !important;width:24px !important;height:24px !important}'
+    + 'html body:not(#_a):not(#_b):not(#_c):not(#_d) #jard-dashboard .card-box.filters.jd-compact .jd-acts .apply-btn{flex:0 0 32px !important;width:32px !important;min-width:32px !important;height:30px !important;min-height:30px !important;font-size:14px !important}'
+    + '.pm-pick{display:flex;align-items:center;gap:4px}.pm-pick select{padding:6px 8px;border-radius:8px;border:1px solid #444;background:#fff;color:#111;font-weight:700;font-size:12px}';
+  document.head.appendChild(css);
+})();
+</script>
+
 <script>
 /* تلميح (tooltip) موحّد لكل الأزرار: بيضاوي أسود بإطار أحمر مضيء */
 window.__uiTipInstall = function(){
