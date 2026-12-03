@@ -1122,6 +1122,13 @@ html body:not(#_a):not(#_b):not(#_c):not(#_d) .entry-header-box .mrow .tgt-dtcel
 select.tgt-st-sel[data-v="floor"]{ background:#E3F0FF; color:#0B5CAD; border-color:#0B5CAD; font-weight:800; }
 select.tgt-st-sel[data-v="carry"]{ background:#FFF1DC; color:#B25E00; border-color:#B25E00; font-weight:800; }
 select.tgt-st-sel[data-v="cancel"]{ background:#FDE2E2; color:#B3261E; border-color:#B3261E; font-weight:800; }
+/* أرتيكل هيتكسر عند آخر سعة الخط (تارجت التسليم): الصف أحمر + علامة تنبيه، والحالة (أرض/مترحّل/ملغي) بتنبض لحد ما تختار */
+.tgt-break-row td{ background:#FDE2E2 !important; }
+.tgt-break-row td:first-child{ color:#B3261E; font-weight:900; }
+.tgt-break-row td:first-child::after{ content:'⚠️'; display:block; font-size:13px; line-height:1; }
+.tgt-break-row input.tgrid-cell{ background:#FDE2E2 !important; color:#B3261E; font-weight:800; }
+.tgt-break-row select.tgt-st-sel:not([data-v="floor"]):not([data-v="carry"]):not([data-v="cancel"]){ border-color:#B3261E; animation:tgtBrkPulse 1.2s ease-in-out infinite; }
+@keyframes tgtBrkPulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(179,38,30,.45); } 50%{ box-shadow:0 0 0 4px rgba(179,38,30,0); } }
 </style>
 <style id="targetBoldPrintStyle">
 /* طباعة تفاصيل التارجت: نفس الحجم المضغوط (ورقة واحدة) بس الخط أتقل وأسود عشان يبان */
@@ -13929,6 +13936,35 @@ function confirmTargetDuplicates(hits, from){
       </div>`;
   });
 }
+/* تارجت التسليم: الأرتيكل اللي بيعدّي سعة الخط وهو في النص (جزء منه داخل السعة وجزء برّه) = هيتكسر ومش هيتسلم كامل.
+   بنعلّم صفه أحمر + ⚠️ وبنرجّع بياناته عشان نكتب رسالة تحت الجدول. بيشتغل في وضع التسليم بس. */
+function tgtMarkBreakRow(lineId){
+  let brk = null;
+  const del = (TGT_MODE === 'del');
+  const cap = tgtCapacityMin();
+  let cum = 0;
+  for(let i=0;i<TARGET_ROWS;i++){
+    const article = document.getElementById('trow-'+lineId+'-article-'+i);
+    if(!article) continue;
+    const hEl = document.getElementById('trow-'+lineId+'-h-'+i);
+    const mEl = document.getElementById('trow-'+lineId+'-m-'+i);
+    const t = Math.abs(Number(hEl ? hEl.value : 0)||0)*60 + Math.abs(Number(mEl ? mEl.value : 0)||0);
+    if(del && !brk && t > 0 && cum < cap && cum + t > cap){
+      brk = { i, name: article.value.trim(), need: t, avail: cap - cum, short: cum + t - cap };
+    }
+    cum += t;
+  }
+  for(let i=0;i<TARGET_ROWS;i++){
+    const article = document.getElementById('trow-'+lineId+'-article-'+i);
+    const tr = article && article.closest('tr');
+    if(!tr) continue;
+    const on = !!(brk && brk.i === i);
+    tr.classList.toggle('tgt-break-row', on);
+    if(on) tr.title = '⚠️ الأرتيكل ده هيتكسر: المتاح له ' + minutesToHM(brk.avail) + ' من ' + minutesToHM(brk.need) + ' (ناقص ' + minutesToHM(brk.short) + ') — اختار مترحّل أو ملغي أو أرض';
+    else tr.removeAttribute('title');
+  }
+  return brk;
+}
 function updateLineTimeTotal(lineId){
   let totalMinutes = 0, articleCount = 0;
   for(let i=0;i<TARGET_ROWS;i++){
@@ -13957,8 +13993,10 @@ function updateLineTimeTotal(lineId){
       remainingText = `⚠️ الخط اتعدى سعته (${tgtCapLabel()}) بـ ${Math.floor(-remaining/60)} ساعة و${(-remaining)%60} دقيقة`;
       remainingColor = 'var(--red)';
     }
-    el.innerHTML = `عدد الأرتيكلات المكتوبة: ${articleCount} — إجمالي الوقت المكتوب: ${usedH} ساعة و${usedM} دقيقة — إجمالي تارجت الخط: ${fmtNum(lineTarget)}<br><span style="color:${remainingColor};font-weight:700;">${remainingText}</span>`;
-  }
+    const __brk = tgtMarkBreakRow(lineId);
+    const brkMsg = __brk ? `<br><span style="color:var(--red);font-weight:800;">🔺 الأرتيكل رقم ${__brk.i+1}${__brk.name ? ' (' + __brk.name + ')' : ''} هيتكسر ومش هيتسلم كامل — المتاح له ${minutesToHM(__brk.avail)} من ${minutesToHM(__brk.need)} (ناقص ${minutesToHM(__brk.short)}). اختار له: 🔁 مترحّل / ⛔ ملغي / 🟦 أرض</span>` : '';
+    el.innerHTML = `عدد الأرتيكلات المكتوبة: ${articleCount} — إجمالي الوقت المكتوب: ${usedH} ساعة و${usedM} دقيقة — إجمالي تارجت الخط: ${fmtNum(lineTarget)}<br><span style="color:${remainingColor};font-weight:700;">${remainingText}</span>${brkMsg}`;
+  } else { tgtMarkBreakRow(lineId); }
   updateHallProductionTotal();
   scheduleTargetDupScan(); // فحص تكرار الأرتيكل (بيتنادى بعد الكتابة/اللصق/التراجع/السحب كلهم)
 }
@@ -15119,6 +15157,19 @@ function printTargetAllHalls(){
 }
 
 /* تحذير "الخط اتعدى سعته" للطباعة (تارجت التسليم بس): نفس صيغة شاشة التسجيل، بس محسوب من الخطة المحفوظة (السعة 52:30 - العطل المسجّل في الخطة) */
+/* فهرس الأرتيكل اللي هيتكسر عند آخر السعة في الطباعة (تسليم بس)، من نفس بيانات الخطة (rows بعد الفلترة) */
+function tgtBreakIdxForPlan(p, rows){
+  if(tgtKind(p) !== 'del') return -1;
+  const dt = p.downtime ? Math.round((Number(p.downtime.h)||0)*60 + (Number(p.downtime.m)||0)) : 0;
+  const cap = Math.max(0, TGT_DEL_CAPACITY_MIN - dt);
+  let cum = 0;
+  for(let i=0;i<rows.length;i++){
+    const t = (Number(rows[i].h)||0)*60 + (Number(rows[i].m)||0);
+    if(t > 0 && cum < cap && cum + t > cap) return i;
+    cum += t;
+  }
+  return -1;
+}
 function tgtOverCapWarnHtml(p, totalMinutes){
   if(tgtKind(p) !== 'del') return '';
   const dt = p.downtime ? Math.round((Number(p.downtime.h)||0)*60 + (Number(p.downtime.m)||0)) : 0;
@@ -15157,6 +15208,7 @@ function printTargetDetails(opts){
       rows.forEach(r => { totalMinutes += (Number(r.h)||0)*60 + (Number(r.m)||0); });
       const totalH = Math.floor(totalMinutes/60);
       const totalM = totalMinutes%60;
+      const brkIdx = tgtBreakIdxForPlan(p, rows);
       const floorTotal = (l.floorWork||[]).reduce((s,w)=> s + normalizeNumber(w.qty||0), 0);
       const lineWorkTotal = (l.lineWork||[]).reduce((s,w)=> s + normalizeNumber(w.qty||0), 0);
       const floorDetail = (l.floorWork||[]).map(w=>`${w.article||'-'} (${w.qty||0})${tgtStText(w.st)}`).join('، ');
@@ -15169,7 +15221,7 @@ function printTargetDetails(opts){
               <tr><th>أرتيكل</th><th>العدد</th><th>ساعات</th><th>دقايق</th></tr>
             </thead>
             <tbody>
-              ${rows.length ? rows.map(r=>`<tr><td><b>${r.article||'-'}</b>${tgtStText(r.st)}</td><td><b>${r.qty||'-'}</b></td><td>${r.h||0}</td><td>${r.m||0}</td></tr>`).join('') : '<tr><td colspan="4">مفيش</td></tr>'}
+              ${rows.length ? rows.map((r,ri)=> ri === brkIdx ? `<tr style="background:#fde2e2;color:#b00020;-webkit-print-color-adjust:exact;print-color-adjust:exact;"><td><b>⚠️ ${r.article||'-'}</b>${tgtStText(r.st)}</td><td><b>${r.qty||'-'}</b></td><td>${r.h||0}</td><td>${r.m||0}</td></tr>` : `<tr><td><b>${r.article||'-'}</b>${tgtStText(r.st)}</td><td><b>${r.qty||'-'}</b></td><td>${r.h||0}</td><td>${r.m||0}</td></tr>`).join('') : '<tr><td colspan="4">مفيش</td></tr>'}
               <tr class="total-row"><td colspan="2">إجمالي الوقت</td><td colspan="2"><b>${totalH} ساعة و${totalM} دقيقة</b></td></tr>
               ${tgtOverCapWarnHtml(p, totalMinutes)}
               <tr class="total-row"><td colspan="2">إجمالي عدد التارجت المطلوب للخط</td><td colspan="2"><b>${fmtNum(l.lineTarget||0)}</b></td></tr>
@@ -15189,7 +15241,7 @@ function printTargetDetails(opts){
     const pill = (label, val) => `<div style="display:inline-flex;align-items:center;gap:8px;border:1.6px solid #0e0e10;border-radius:999px;padding:4px 16px;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;"><span style="font-size:10px;font-weight:700;color:#444;">${label}</span><b style="font-size:14px;font-weight:800;color:#0e0e10;">${val}</b></div>`;
     const hallTotalsHtml = `
       <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:4px 0 8px;">
-        ${pill('إجمالي تارجت الإنتاج', fmtNum(hProd))}
+        ${pill(tgtKind(p) === 'del' ? 'إجمالي تارجت التسليم' : 'إجمالي تارجت الإنتاج', fmtNum(hProd))}
         ${pill('إجمالي شغل الأرض', fmtNum(hFloor))}
         ${pill('إجمالي شغل الخط', fmtNum(hLineWork))}
         ${effHallTargetDeliv(p) ? pill('إجمالي تارجت التسليم', effHallTargetDeliv(p)) : ''}
@@ -15203,7 +15255,7 @@ function printTargetDetails(opts){
   });
 
   /* كل صالة في ورقة مستقلة (ورقة لكل صالة) — ومفيش ورقة فاضية في الآخر */
-  const tgtTitle = 'MILANO SPORT SHOES — تفاصيل التارجت';
+  const tgtTitle = 'MILANO SPORT SHOES — ' + (plans.every(p => tgtKind(p) === 'del') ? 'تفاصيل تارجت التسليم' : 'تفاصيل التارجت');
   const tgtPeriod = hall === '__ALL__' ? `كل الصالات — من ${from} إلى ${to}` : `${hall} — من ${from} إلى ${to}`;
   const outEl = document.getElementById('print-rank-output');
   outEl.innerHTML = body.map(h => `<div class="tgt-hall-page"><div class="tgt-fit">${buildPrintLayout(tgtTitle, tgtPeriod, h)}</div></div>`).join('');
