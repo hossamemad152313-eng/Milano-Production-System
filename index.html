@@ -1085,6 +1085,44 @@ input[type="number"], input[type="text"], input[type="date"], select{
 #print-rank-output table.target-print-table td .hall-mgr{ font-size:11.5px; font-weight:600; margin-top:2px; }
 #print-rank-output table.target-print-table td.maint-td .maint-extra{ font-size:12px; font-weight:700; margin-top:2px; }
 </style>
+<style id="tgtModeStyle">
+#subtabs-row .tgt-mode-sep{ flex:0 0 2px; align-self:stretch; background:rgba(255,255,255,.4); margin:3px 4px; border-radius:2px; }
+.tgt-st{ display:inline-block; padding:1px 8px; border-radius:999px; font-size:10px; font-weight:800; margin-inline-start:6px; white-space:nowrap; vertical-align:middle; }
+.tgt-st-floor{ background:#E3F0FF; color:#0B5CAD; }
+.tgt-st-carry{ background:#FFF1DC; color:#B25E00; }
+.tgt-st-cancel{ background:#FDE2E2; color:#B3261E; }
+select.tgt-st-sel{ font-size:10.5px; font-weight:700; padding:4px 2px; border:1px solid var(--line); border-radius:999px; background:#fff; max-width:100%; min-width:62px; }
+.ttab.ttab-st th:nth-child(1), .ttab.ttab-st td:nth-child(1){ width:5% !important; }
+.ttab.ttab-st th:nth-child(2), .ttab.ttab-st td:nth-child(2){ width:20% !important; }
+.ttab.ttab-st th:nth-child(3), .ttab.ttab-st td:nth-child(3){ width:31% !important; }
+.ttab.ttab-st th:nth-child(4), .ttab.ttab-st td:nth-child(4), .ttab.ttab-st th:nth-child(5), .ttab.ttab-st td:nth-child(5){ width:12% !important; }
+.ttab.ttab-st th:nth-child(6), .ttab.ttab-st td:nth-child(6){ width:20% !important; }
+.ttab.ttab-st select.tgt-st-sel{ width:100%; min-width:0; font-size:9.5px; padding:4px 0; }
+.tgt-dt{ display:flex; align-items:center; gap:8px; min-height:34px; color:#e8e8ee; font-size:12px; font-weight:800; white-space:nowrap; }
+html body:not(#_a):not(#_b):not(#_c):not(#_d) .entry-header-box .mrow.mrow-tgt{ grid-auto-flow:row !important; grid-template-columns:1fr 1fr .8fr 1.2fr 1.1fr 1.9fr auto !important; align-items:end !important; }
+html body:not(#_a):not(#_b):not(#_c):not(#_d) .entry-header-box .mrow.mrow-tgt .mf.mf-prod{ grid-column:auto !important; }
+html body:not(#_a):not(#_b):not(#_c):not(#_d) .entry-header-box .mrow.mrow-tgt .tgt-dtcell{ align-self:stretch !important; align-items:center !important; min-height:0; }
+html body:not(#_a):not(#_b):not(#_c):not(#_d) .entry-header-box .mrow.mrow-tgt #target-dt-box{ align-items:center !important; align-self:center; }
+@media (max-width:760px){
+  html body:not(#_a):not(#_b):not(#_c):not(#_d) .entry-header-box .mrow.mrow-tgt{ grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+  html body:not(#_a):not(#_b):not(#_c):not(#_d) .entry-header-box .mrow.mrow-tgt .mf.mf-prod, .mrow-tgt .tgt-dtcell{ grid-column:1 / -1 !important; }
+}
+html body:not(#_a):not(#_b):not(#_c):not(#_d) .entry-header-box .tgt-dt .tgt-sw{ display:flex !important; align-items:center !important; margin:0 !important; padding:0 !important; height:22px; line-height:0; }
+html body:not(#_a):not(#_b):not(#_c):not(#_d) .entry-header-box .tgt-dt > span:first-child{ display:flex; align-items:center; line-height:1; margin:0; }
+html body:not(#_a):not(#_b):not(#_c):not(#_d) .entry-header-box .tgt-dt .tgt-sw input{ display:block !important; margin:0 !important; height:22px !important; width:40px !important; }
+.tgt-sw input[type="checkbox"]{ appearance:none; -webkit-appearance:none; width:40px; height:22px; margin:0; padding:0; border-radius:999px; border:1.5px solid #8a8a93; background:#fbfafa; position:relative; cursor:pointer; outline:none; flex:0 0 auto; transition:background .15s ease, border-color .15s ease; }
+.tgt-sw input[type="checkbox"]::after{ content:''; position:absolute; top:2px; right:2px; width:16px; height:16px; border-radius:50%; background:#fff; border:1px solid #8a8a93; transition:right .15s ease; }
+.tgt-sw input[type="checkbox"]:checked{ background:#e31e24; border-color:#e31e24; }
+.tgt-sw input[type="checkbox"]:checked::after{ right:20px; border-color:#e31e24; }
+html body:not(#_a):not(#_b):not(#_c):not(#_d) .entry-header-box .mrow .tgt-dtcell .mf{ width:66px !important; flex:0 0 66px; }
+#target-dt-box{ display:none; }
+.tgt-art-wrap{ display:flex; align-items:center; gap:3px; }
+.tgt-art-wrap input{ flex:1 1 0; min-width:0 !important; width:auto !important; }
+.tgt-art-wrap select.tgt-st-sel{ flex:0 0 auto; width:74px; min-width:0; }
+select.tgt-st-sel[data-v="floor"]{ background:#E3F0FF; color:#0B5CAD; border-color:#0B5CAD; font-weight:800; }
+select.tgt-st-sel[data-v="carry"]{ background:#FFF1DC; color:#B25E00; border-color:#B25E00; font-weight:800; }
+select.tgt-st-sel[data-v="cancel"]{ background:#FDE2E2; color:#B3261E; border-color:#B3261E; font-weight:800; }
+</style>
 <style id="targetBoldPrintStyle">
 /* طباعة تفاصيل التارجت: نفس الحجم المضغوط (ورقة واحدة) بس الخط أتقل وأسود عشان يبان */
 #print-rank-output.tgt-bold-print table.target-print-table th,
@@ -2370,6 +2408,29 @@ let JARD = []; // جلسات الجرد
 let PERF_PERIODS = []; // هالك/إصلاح بالفترة (مستند لكل فترة: نوع + صالة + من + إلى + عاملات وقيمهم)
 let TARGET_PLANS = []; // خطط التارجت
 let TARGET_EXEC = []; // تنفيذ التارجت (تعليم الأرتيكلات المنجزة + حساب العجز)
+/* ===== تارجت التسليم = نسخة طبق الأصل من تارجت الإنتاج (نفس الشاشات: شوف/تسجيل/تنفيذ/سجل) =====
+   خطط التسليم متخزنة في نفس كولكشن الخطط بعلامة kind:'del' + pairId (رقم خطة الإنتاج اللي اتنسخت منها).
+   كل الأماكن التانية في السيستم (تقييم/أفضل أداء/جرد...) بتشوف خطط الإنتاج بس (tgtPlansProd). */
+let TGT_MODE = 'prod'; // 'prod' = تارجت إنتاج | 'del' = تارجت تسليم
+const TGT_KEYS = ['target','targetreg','targetexec','targetplans'];
+const TGT_DEL_CAPACITY_MIN = 52*60 + 30; // سعة الخط في تارجت التسليم = 52.30 ساعة (52 ساعة و30 دقيقة)
+function tgtKind(p){ return p && p.kind === 'del' ? 'del' : 'prod'; }
+function tgtPlansMode(){ return (TARGET_PLANS||[]).filter(p => tgtKind(p) === TGT_MODE); }
+function tgtPlansProd(){ return (TARGET_PLANS||[]).filter(p => tgtKind(p) === 'prod'); }
+function tgtDowntimeMin(){
+  const on = document.getElementById('target-dt-on');
+  if(!on || !on.checked) return 0;
+  const h = Math.abs(Number(document.getElementById('target-dt-h').value) || 0), m = Math.abs(Number(document.getElementById('target-dt-m').value) || 0);
+  return Math.round(h*60 + m);
+}
+function tgtDowntimeToggle(){
+  const on = document.getElementById('target-dt-on'), box = document.getElementById('target-dt-box');
+  if(box) box.style.display = (on && on.checked) ? 'inline-flex' : 'none';
+  tgtDowntimeChanged();
+}
+function tgtDowntimeChanged(){ (pendingTargetLineIds || []).forEach(id => updateLineTimeTotal(id)); }
+function tgtCapacityMin(){ return Math.max(0, (TGT_MODE === 'del' ? TGT_DEL_CAPACITY_MIN : LINE_WEEKLY_CAPACITY_MIN) - tgtDowntimeMin()); }
+function tgtCapLabel(){ const c = tgtCapacityMin(), d = tgtDowntimeMin(); return Math.floor(c/60) + ' ساعة' + (c%60 ? ' و' + (c%60) + ' دقيقة' : '') + (d ? ' (بعد خصم عطل ' + minutesToHM(d) + ')' : ''); }
 let HALL_POWER = []; // قوة الصالة (يومي: أساسي/تصفية/غياب لكل خط)
 let NIGHT_POWER = []; // قوة السهر (يومي: عدد السهرانين لكل صالة)
 const SEED_JARD = [];
@@ -3042,7 +3103,7 @@ function logDiff(target, diff, label){
 }
 let ACTLOG_ROWS = [];
 // التيوبات (الأهداف) اللي بتتسجل في سجل النشاط — بتظهر في فلتر "كل التيوبات"
-const ACTLOG_TARGETS = ['تقييم أداء','الجرد','خطة تارجت','تنفيذ تارجت','قوة الصالة','قوة السهر','مشرفات المكن','هالك بالفترة','إصلاح بالفترة','التأخيرات','نص يوم','مديري الصالات','بيانات العاملين','المستخدمين','كود مؤقت','بيانات التشغيل'];
+const ACTLOG_TARGETS = ['تقييم أداء','الجرد','خطة تارجت','خطة تارجت تسليم','تنفيذ تارجت','قوة الصالة','قوة السهر','مشرفات المكن','هالك بالفترة','إصلاح بالفترة','التأخيرات','نص يوم','مديري الصالات','بيانات العاملين','المستخدمين','كود مؤقت','بيانات التشغيل'];
 async function renderActivityLogTab(){
   const main = document.getElementById('main-content');
   main.innerHTML = `
@@ -4908,7 +4969,7 @@ async function saveTargetPlanRecord(plan){
   if(!sbReady){ showToast('⚠️ الحفظ الدائم مش شغال هنا (إنت في معاينة Claude). افتح الرابط المنشور في متصفح مستقل.'); return false; }
   let ok = true;
   await queueSave('mlp_targets', async () => {
-    try{ await targetPlansCol().doc(String(plan.id)).set(plan); logActivity('حفظ', 'خطة تارجت', 'صالة ' + (plan.hall || '؟') + ' — من ' + (plan.from || '؟') + ' إلى ' + (plan.to || '؟') + ' (' + ((plan.lines || []).length) + ' خط)'); }
+    try{ await targetPlansCol().doc(String(plan.id)).set(plan); logActivity('حفظ', tgtKind(plan) === 'del' ? 'خطة تارجت تسليم' : 'خطة تارجت', 'صالة ' + (plan.hall || '؟') + ' — من ' + (plan.from || '؟') + ' إلى ' + (plan.to || '؟') + ' (' + ((plan.lines || []).length) + ' خط)'); }
     catch(e){ ok = false; showToast('❌ التارجت ما اتحفظش — ' + saveErrorDetail(e), true); }
   });
   return ok;
@@ -4917,7 +4978,7 @@ async function deleteTargetPlanRecord(id, planInfo){
   if(!sbReady){ showToast('⚠️ الحفظ الدائم مش شغال هنا (إنت في معاينة Claude). افتح الرابط المنشور في متصفح مستقل.'); return false; }
   let ok = true;
   await queueSave('mlp_targets', async () => {
-    try{ await targetPlansCol().doc(String(id)).delete(); logActivity('حذف', 'خطة تارجت', planInfo ? 'صالة ' + (planInfo.hall || '؟') + ' — من ' + (planInfo.from || '؟') + ' إلى ' + (planInfo.to || '؟') : 'امسح خطة تارجت'); }
+    try{ await targetPlansCol().doc(String(id)).delete(); logActivity('حذف', (planInfo && tgtKind(planInfo) === 'del') ? 'خطة تارجت تسليم' : 'خطة تارجت', planInfo ? 'صالة ' + (planInfo.hall || '؟') + ' — من ' + (planInfo.from || '؟') + ' إلى ' + (planInfo.to || '؟') : 'امسح خطة تارجت'); }
     catch(e){ ok = false; showToast('❌ خطة التارجت ما اتمسحتش — ' + saveErrorDetail(e), true); }
   });
   return ok;
@@ -5689,11 +5750,12 @@ function __switchTabOrig(key){
     targetFormDirty = false;
   }
   activeTab = key;
+  try{ tgtUpdateBanner(); if(TGT_KEYS.includes(key)) setTimeout(tgtAutoBackfill, 700); }catch(e){}
   const parentGroup = ACTIVE_GROUPS.find(g => g.children.includes(key));
   const subRow = document.getElementById('subtabs-row');
   if(subRow){
-    if(parentGroup && parentGroup.children.length > 1){
-      subRow.innerHTML = parentGroup.children.map(k =>
+    if(parentGroup && (parentGroup.children.length > 1 || parentGroup.key === 'grp-target')){
+      subRow.innerHTML = (parentGroup.key === 'grp-target' ? tgtModeButtonsHtml() : '') + parentGroup.children.filter(k => parentGroup.key !== 'grp-target' || TGT_MODE !== 'del' || k === 'target' || k === 'targetplans' || k === key).map(k =>
         `<button class="subtab-btn${k===key?' active':''}" id="subtabbtn-${k}" onclick="switchTab('${k}')">${(parentGroup.subLabels&&parentGroup.subLabels[k])||CURRENT_LABEL_BY_KEY[k]||k}</button>`).join('');
       subRow.style.display = 'flex';
     } else {
@@ -5754,8 +5816,10 @@ const DRAFT_DEFS = {
     set: o => { jardLineCounter = o.jardLineCounter; pendingJardLineIds = o.pendingJardLineIds; editingJardSessionId = o.editingJardSessionId; }
   },
   targetreg: {
-    label: () => 'التارجت',
-    get: () => ({ targetLineCounter, pendingTargetLineIds:[...pendingTargetLineIds], editingTargetPlanId, targetFormDirty }),
+    variant: () => TGT_MODE,
+    beforeResume: g => { TGT_MODE = g.TGT_MODE || 'prod'; },
+    label: () => TGT_MODE === 'del' ? 'تارجت التسليم' : 'التارجت',
+    get: () => ({ TGT_MODE, targetLineCounter, pendingTargetLineIds:[...pendingTargetLineIds], editingTargetPlanId, targetFormDirty }),
     set: o => { targetLineCounter = o.targetLineCounter; pendingTargetLineIds = o.pendingTargetLineIds; editingTargetPlanId = o.editingTargetPlanId; targetFormDirty = o.targetFormDirty; }
   },
   supervisorsreg: {
@@ -5775,9 +5839,11 @@ const DRAFT_DEFS = {
   },
   // تنفيذ التارجت: التعليمات اللي لسه ما اتحفظتش — بتتحفظ مع الشاشة بدل رسالة "عايز تسيب من غير حفظ؟"
   targetexec: {
-    label: () => 'تنفيذ التارجت (لسه ما اتحفظش)',
+    variant: () => TGT_MODE,
+    beforeResume: g => { TGT_MODE = g.TGT_MODE || 'prod'; },
+    label: () => (TGT_MODE === 'del' ? 'تنفيذ تارجت التسليم' : 'تنفيذ التارجت') + ' (لسه ما اتحفظش)',
     isDirty: () => execHasUnsaved,
-    get: () => ({ execHasUnsaved, EXEC_DIRTY_IDS:[...EXEC_DIRTY_IDS] }),
+    get: () => ({ TGT_MODE, execHasUnsaved, EXEC_DIRTY_IDS:[...EXEC_DIRTY_IDS] }),
     afterStash: () => { execHasUnsaved = false; EXEC_DIRTY_IDS = new Set(); },
     set: o => { execHasUnsaved = o.execHasUnsaved; EXEC_DIRTY_IDS = new Set(o.EXEC_DIRTY_IDS); }
   },
@@ -5957,6 +6023,7 @@ function draftClearAll(){
 // قبل ما نفتح تاب للتعديل (جرد/تارجت/سجل) وفيه مسودة محفوظة لنفس التاب: نسأل قبل ما نمسحها
 function draftGuardBeforeEdit(key){
   if(key === 'entry') key = 'entry:full'; // فتح سجل للتعديل بيتم في وضع "تعديل ملف"
+  if(key === 'targetreg') key = 'targetreg:' + TGT_MODE;
   if(DRAFT.stash[key]){
     if(!confirm('⚠️ عندك تعديل في (' + DRAFT.stash[key].label + ') لسه ما اتحفظش. فتح الملف ده هيمسحه. تكمل؟')) return false;
     delete DRAFT.stash[key];
@@ -8360,7 +8427,7 @@ function renderBestPerfTab(){
 // نسبة عجز الوقت لكل خط = عجز الوقت المسجل في الجرد ÷ إجمالي الوقت المستهدف للخط في التارجت (من ساعات/دقايق الأرتيكلات)
 function computeLineDeficitPerformance(from, to){
   const jardSessions = JARD.filter(s => s.from <= to && s.to >= from);
-  const targetPlans = TARGET_PLANS.filter(p => p.from <= to && p.to >= from);
+  const targetPlans = tgtPlansProd().filter(p => p.from <= to && p.to >= from);
 
   const targetMinutesByLine = new Map(); // line -> minutes
   const seenTargetSig = new Set(); // يمنع احتساب نفس الخط مرتين لو الخطة اتسجلت مكررة (نفس الصالة/الفترة/الخط/الأرتيكلات)
@@ -8404,7 +8471,7 @@ function currentBestPerfFilteredData(){
   const to = document.getElementById('bf-to').value;
   const hall = document.getElementById('bf-hall').value;
   const jardSessions = JARD.filter(s => s.from <= to && s.to >= from);
-  const targetPlans = TARGET_PLANS.filter(p => p.from <= to && p.to >= from);
+  const targetPlans = tgtPlansProd().filter(p => p.from <= to && p.to >= from);
   const halls = hall === '__ALL__' ? HALLS : [hall];
   return halls.map(h => {
     const totalDeliveries = jardSessions.reduce((sum, s) => {
@@ -11161,7 +11228,7 @@ function renderJardTab(){
 /* ---------- جلب تارجت الإنتاج للخط تلقائي من التارجت ---------- */
 function getLineTargetProduction(hall, from, to, lineNum){
   if(!hall || !from || !to) return null;
-  const plans = TARGET_PLANS.filter(p => p.hall===hall && p.from<=to && p.to>=from);
+  const plans = tgtPlansProd().filter(p => p.hall===hall && p.from<=to && p.to>=from);
   if(!plans.length) return null;
   const latest = plans.reduce((a,b) => (b.from > a.from ? b : a));
   const line = (latest.lines||[]).find(l => l.line===lineNum);
@@ -11169,7 +11236,7 @@ function getLineTargetProduction(hall, from, to, lineNum){
 }
 function getLineSupervisor(hall, from, to, lineNum){
   if(!hall || !from || !to) return null;
-  const plans = TARGET_PLANS.filter(p => p.hall===hall && p.from<=to && p.to>=from);
+  const plans = tgtPlansProd().filter(p => p.hall===hall && p.from<=to && p.to>=from);
   if(!plans.length) return null;
   const latest = plans.reduce((a,b) => (b.from > a.from ? b : a));
   const line = (latest.lines||[]).find(l => l.line===lineNum);
@@ -11177,7 +11244,7 @@ function getLineSupervisor(hall, from, to, lineNum){
 }
 /* إجمالي تارجت التسليم للصالة: بيتاخد من التارجت، ولو مش مكتوب هناك بيتاخد من الجرد (والعكس في تسجيل الجرد) */
 function planHallTargetDeliv(hall, from, to){
-  return (TARGET_PLANS||[]).filter(p => p.hall===hall && p.from <= to && p.to >= from)
+  return tgtPlansProd().filter(p => p.hall===hall && p.from <= to && p.to >= from)
     .reduce((sum,p) => sum + normalizeNumber(p.hallTargetDeliveries||0), 0);
 }
 function jardHallTargetDeliv(hall, from, to){
@@ -13878,10 +13945,13 @@ function updateLineTimeTotal(lineId){
   const el = document.getElementById('target-line-total-'+lineId);
   if(el){
     const usedH = Math.floor(totalMinutes/60), usedM = totalMinutes%60;
-    const remaining = LINE_WEEKLY_CAPACITY_MIN - totalMinutes;
+    const remaining = tgtCapacityMin() - totalMinutes;
     let remainingText, remainingColor;
-    if(remaining >= 0){
-      remainingText = `⏳ لسه فاضلك ${Math.floor(remaining/60)} ساعة و${remaining%60} دقيقة من أصل 57 ساعة — تقدر تحط أرتيكلات تانية`;
+    if(remaining === 0){
+      remainingText = `✅ الخط اكتمل — الوقت المكتوب هو كل سعة الخط (${tgtCapLabel()})`;
+      remainingColor = 'var(--green)';
+    } else if(remaining > 0){
+      remainingText = `⏳ لسه فاضلك ${Math.floor(remaining/60)} ساعة و${remaining%60} دقيقة من أصل ${tgtCapLabel()} — تقدر تحط أرتيكلات تانية`;
       remainingColor = remaining < 180 ? 'var(--amber-dark)' : 'var(--muted)';
     } else {
       remainingText = `⚠️ الخط اتعدى سعته الأسبوعية بـ ${Math.floor(-remaining/60)} ساعة و${(-remaining)%60} دقيقة`;
@@ -13911,7 +13981,7 @@ function updateHallProductionTotal(){
   });
   // الرقم ده دايمًا = مجموع خانة "إجمالي عدد التارجت المطلوب للخط" في كل خط، ومفيش رجوع لمجموع
   // الأعداد الرقمية في جدول الأرتيكلات (كان بيلخبط الرقم لو حد سابها فاضية).
-  el.textContent = `📐 إجمالي تارجت الإنتاج للصالة كلها: ${fmtNum(totalLineTargets)} — إجمالي عدد الأرتيكلات: ${totalArticles}`;
+  el.textContent = TGT_MODE === 'del' ? `📐 إجمالي التسليم: ${fmtNum(totalLineTargets)} — إجمالي الأرتيكلات: ${totalArticles}` : `📐 إجمالي الإنتاج: ${fmtNum(totalLineTargets)} — إجمالي الأرتيكلات: ${totalArticles}`;
 }
 
 
@@ -13928,15 +13998,16 @@ function renderTargetRegTab(){
       <button type="button" data-mode="series" style="display:block;width:100%;text-align:right;background:none;border:none;padding:7px 12px;font-size:12.5px;font-weight:700;color:#232327;border-radius:7px;cursor:pointer;white-space:nowrap;">🔢 عبّي بالتسلسل</button>
     </div>
     <div class="entry-header-box" oninput="markTargetFormDirty()">
-      <div class="mrow mrow-5 mrow-6">
-        <div class="mf"><label>من تاريخ</label><input type="date" id="target-from" onchange="renderTargetPlansList();scheduleTargetDupScan()"></div>
-        <div class="mf"><label>إلى تاريخ</label><input type="date" id="target-to" onchange="renderTargetPlansList();scheduleTargetDupScan()"></div>
-        <div class="mf"><label>الصالة</label>
-          <select id="target-hall" onchange="onTargetHallChange()">${HALLS.map(h=>`<option value="${h}">${h}</option>`).join('')}</select>
+      <div class="mrow mrow-5 mrow-6 mrow-tgt">
+        <div class="mf"><input type="date" id="target-from" title="من تاريخ" aria-label="من تاريخ" onchange="renderTargetPlansList();scheduleTargetDupScan()"></div>
+        <div class="mf"><input type="date" id="target-to" title="إلى تاريخ" aria-label="إلى تاريخ" onchange="renderTargetPlansList();scheduleTargetDupScan()"></div>
+        <div class="mf">
+          <select id="target-hall" title="الصالة" aria-label="الصالة" onchange="onTargetHallChange()">${HALLS.map(h=>`<option value="${h}">${h}</option>`).join('')}</select>
         </div>
-        <div class="mf"><label>اسم مدير الصالة</label><input type="text" id="target-hall-manager" placeholder="اسم مدير الصالة"></div>
-        <div class="mf"><label>إجمالي تارجت التسليم للصالة</label><input type="text" id="target-hall-deliveries" placeholder="مثال: 15000"></div>
+        <div class="mf"><input type="text" id="target-hall-manager" placeholder="اسم مدير الصالة" aria-label="اسم مدير الصالة"></div>
+        <div class="mf"><input type="text" id="target-hall-deliveries" placeholder="إجمالي تارجت التسليم" aria-label="إجمالي تارجت التسليم للصالة"></div>
         <div class="mf mf-prod"><div id="target-hall-production-total"></div></div>
+        <div class="tgt-dtcell tgt-dt"><span>⛔ عطل</span><label class="tgt-sw" title="تفعيل خصم وقت عطل من سعة الخط"><input type="checkbox" id="target-dt-on" onchange="tgtDowntimeToggle()"></label><span id="target-dt-box" style="display:none;align-items:center;gap:4px;"><div class="mf"><input type="number" id="target-dt-h" min="0" placeholder="ساعات" oninput="tgtDowntimeChanged()"></div><b>:</b><div class="mf"><input type="number" id="target-dt-m" min="0" max="59" placeholder="دقايق" oninput="tgtDowntimeChanged()"></div></span></div>
       </div>
     </div>
     <div id="target-lines-container" oninput="markTargetFormDirty()"></div>
@@ -13983,8 +14054,8 @@ function targetLineHtml(id, lineNum){
         <input type="number" id="target-line-total-input-${id}" oninput="updateLineTotals(${id})" placeholder="إجمالي التارجت" title="إجمالي عدد التارجت المطلوب للخط">
       </div>
       <div class="ttab-wrap">
-        <table class="ttab">
-          <thead><tr><th>#</th><th>أرتيكل</th><th>العدد</th><th>ساعات</th><th>دقايق</th></tr></thead>
+        <table class="ttab${TGT_MODE === 'del' ? ' ttab-st' : ''}">
+          <thead><tr><th>#</th><th>أرتيكل</th><th>العدد</th><th>ساعات</th><th>دقايق</th>${TGT_MODE === 'del' ? '<th>الحالة</th>' : ''}</tr></thead>
           <tbody id="target-rows-${id}"></tbody>
         </table>
       </div>
@@ -13994,17 +14065,19 @@ function targetLineHtml(id, lineNum){
       <div class="twork-pair"><div class="twork-col">
       <div class="section-title" style="font-size:10.5px;margin:6px 0 3px;">📤 شغل الأرض (جاهز — لسه ما اتسجلش تسليم)</div>
       ${Array.from({length:TARGET_WORK_ROWS}).map((_,i) => `
-        <div class="twork-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="twork-grid" style="grid-template-columns:${TGT_MODE === 'del' ? '1fr 1fr 86px' : '1fr 1fr'};">
           <input type="text" id="target-floor-article-${id}-${i}" placeholder="أرتيكل" oninput="updateLineTotals(${id})" onpaste="handleTargetWorkPaste(event,${id},'floor',${i},0)">
           <input type="text" id="target-floor-qty-${id}-${i}" placeholder="عدد" oninput="updateLineTotals(${id})" onpaste="handleTargetWorkPaste(event,${id},'floor',${i},1)">
+          ${TGT_MODE === 'del' ? tgtStSelect('target-floor-st-' + id + '-' + i) : ''}
         </div>`).join('')}
 
       </div><div class="twork-col">
       <div class="section-title" style="font-size:10.5px;margin:6px 0 3px;">🔧 شغل الخط (إنتاجه)</div>
       ${Array.from({length:TARGET_WORK_ROWS}).map((_,i) => `
-        <div class="twork-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="twork-grid" style="grid-template-columns:${TGT_MODE === 'del' ? '1fr 1fr 86px' : '1fr 1fr'};">
           <input type="text" id="target-line-article-${id}-${i}" placeholder="أرتيكل" oninput="updateLineTotals(${id})" onpaste="handleTargetWorkPaste(event,${id},'line',${i},0)">
           <input type="text" id="target-line-qty-${id}-${i}" placeholder="عدد" oninput="updateLineTotals(${id})" onpaste="handleTargetWorkPaste(event,${id},'line',${i},1)">
+          ${TGT_MODE === 'del' ? tgtStSelect('target-line-st-' + id + '-' + i) : ''}
         </div>`).join('')}
       </div></div>
     </div>
@@ -14021,7 +14094,7 @@ function renderTargetRowsTable(lineId){
         <td><input type="text" id="trow-${lineId}-article-${i}" class="tgrid-cell" data-line="${lineId}" data-r="${i}" data-c="0"></td>
         <td><input type="text" id="trow-${lineId}-qty-${i}" class="tgrid-cell" data-line="${lineId}" data-r="${i}" data-c="1"></td>
         <td><input type="number" id="trow-${lineId}-h-${i}" class="tgrid-cell" data-line="${lineId}" data-r="${i}" data-c="2"></td>
-        <td><input type="number" id="trow-${lineId}-m-${i}" class="tgrid-cell" data-line="${lineId}" data-r="${i}" data-c="3"></td>
+        <td><input type="number" id="trow-${lineId}-m-${i}" class="tgrid-cell" data-line="${lineId}" data-r="${i}" data-c="3"></td>${TGT_MODE === 'del' ? '<td>' + tgtStSelect('trow-' + lineId + '-st-' + i) + '</td>' : ''}
       </tr>`;
   }
   body.innerHTML = rows;
@@ -14525,6 +14598,7 @@ async function syncTargetEditDownstream(plan, oldPlan){
     }
     const changed = [];
     (JARD || []).forEach(sess => {
+      if(tgtKind(plan) === 'del') return; // تارجت التسليم ما بيلمسش الجرد
       if(!sess || sess.hall !== plan.hall || !sess.from || !sess.to) return;
       const cands = TARGET_PLANS.filter(x => x.hall === sess.hall && x.from <= sess.to && x.to >= sess.from);
       if(!cands.length) return;
@@ -14561,12 +14635,93 @@ async function syncTargetEditDownstream(plan, oldPlan){
   }
   return notes.length ? ' — واتحدّث: ' + notes.join(' + ') : '';
 }
+function tgtModeButtonsHtml(){
+  const b = (m, t) => `<button class="subtab-btn tgt-mode-btn${TGT_MODE === m ? ' active' : ''}" id="tgtmode-${m}" onclick="tgtSetMode('${m}')">${t}</button>`;
+  return b('prod', '🏭 تارجت إنتاج') + b('del', '🚚 تارجت تسليم') + '<span class="tgt-mode-sep"></span>';
+}
+function tgtUpdateBanner(){ const el = document.getElementById('tgt-banner'); if(el) el.remove(); }
+function tgtSetMode(m){
+  if(m !== 'prod' && m !== 'del') return;
+  if(m === TGT_MODE) return;
+  if(!TGT_KEYS.includes(activeTab)){ TGT_MODE = m; return; }
+  // أي كتابة لسه ما اتحفظتش بتتخزن كمسودة للوضع القديم وترجع لما ترجع ليه
+  try{ draftInit(); if(DRAFT_DEFS[activeTab] && draftIsDirty(activeTab)) draftStash(activeTab); }catch(e){}
+  TGT_MODE = m;
+  editingTargetPlanId = null;
+  targetFormDirty = false;
+  switchTab((m === 'del' && (activeTab === 'targetreg' || activeTab === 'targetexec')) ? 'target' : activeTab);
+}
+/* نسخ خطة إنتاج لتارجت التسليم (طبق الأصل: الأرتيكلات + شغل الأرض + شغل الخط + المشرف + التارجت). لو النسخة موجودة بتتحدّث */
+async function tgtMirrorToDelivery(prod){
+  if(!prod || tgtKind(prod) !== 'prod') return '';
+  try{
+    const snap = JSON.parse(JSON.stringify({hall:prod.hall, from:prod.from, to:prod.to, hallManager:prod.hallManager || '', hallTargetDeliveries:prod.hallTargetDeliveries || '', lines:prod.lines || [], ...(prod.downtime ? {downtime:prod.downtime} : {})}));
+    let mir = TARGET_PLANS.find(x => tgtKind(x) === 'del' && x.pairId === prod.id);
+    if(mir){
+      const old = JSON.parse(JSON.stringify(mir));
+      tgtCarrySt(old.lines, snap.lines);
+      Object.assign(mir, snap);
+      if(!snap.downtime) delete mir.downtime;
+      const ok = await saveTargetPlanRecord(mir);
+      if(ok === false) return '';
+      await syncTargetEditDownstream(mir, old);
+    } else {
+      mir = { id:'t' + Date.now() + Math.random().toString(36).slice(2,6), kind:'del', pairId:prod.id, ...snap, enteredBy: currentUser.user, ts: new Date().toISOString() };
+      TARGET_PLANS.push(mir);
+      const ok = await saveTargetPlanRecord(mir);
+      if(ok === false) return '';
+    }
+    return ' — واتنسخت لتارجت التسليم';
+  }catch(e){
+    console.error('tgtMirrorToDelivery', e);
+    showToast('⚠️ خطة الإنتاج اتحفظت بس نسخها لتارجت التسليم فشل — جرب تاني', true);
+    return '';
+  }
+}
+/* حالة الأرتيكل في تارجت التسليم: أرض / مترحّل / ملغي */
+const TGT_ST = { floor:{t:'أرض', i:'🟦'}, carry:{t:'مترحّل', i:'🔁'}, cancel:{t:'ملغي', i:'⛔'} };
+function tgtStHtml(st){ const o = TGT_ST[st]; return o ? `<span class="tgt-st tgt-st-${st}">${o.i} ${o.t}</span>` : ''; }
+function tgtStText(st){ const o = TGT_ST[st]; return o ? ' <span style="white-space:nowrap;font-weight:900;">[' + o.t + ']</span>' : ''; }
+function tgtStSelect(id){ return `<select id="${id}" class="tgt-st-sel" title="حالة الأرتيكل" onchange="this.dataset.v=this.value"><option value="">—</option><option value="floor">🟦 أرض</option><option value="carry">🔁 مترحّل</option><option value="cancel">⛔ ملغي</option></select>`; }
+function tgtReadSt(id){ const e = document.getElementById(id); return (e && e.value) ? {st:e.value} : {}; }
+function tgtStBadge(plan, lineNum, it){
+  if(!plan || tgtKind(plan) !== 'del' || !it || it.origIdx == null) return '';
+  const pl = (plan.lines || []).find(x => Number(x.line) === Number(lineNum));
+  const r = pl && (pl.rows || [])[it.origIdx];
+  return r ? tgtStHtml(r.st) : '';
+}
+/* لما الإنتاج يتحفظ بنحدّث نسخة التسليم لكن بنحافظ على علامات (أرض/مترحّل/ملغي) اللي اتحطت على نفس الأرتيكل */
+function tgtCarrySt(oldLines, newLines){
+  (newLines || []).forEach(nl => {
+    const ol = (oldLines || []).find(x => Number(x.line) === Number(nl.line));
+    ['rows','floorWork','lineWork'].forEach(k => {
+      const pool = {};
+      if(ol) (ol[k] || []).forEach(r => { if(r && r.st){ const key = normArticleCode(r.article); (pool[key] = pool[key] || []).push(r.st); } });
+      (nl[k] || []).forEach(r => { const key = normArticleCode(r.article); if(pool[key] && pool[key].length) r.st = pool[key].shift(); else delete r.st; });
+    });
+  });
+}
+/* خطط الإنتاج اللي لسه ملهاش نسخة في التسليم بتتنسخ تلقائي أول ما الأدمن يفتح أي شاشة تارجت */
+let __tgtAutoBusy = false;
+async function tgtAutoBackfill(){
+  if(__tgtAutoBusy || !currentUser || !targetCanEdit()) return;
+  const missing = tgtPlansProd().filter(p => !TARGET_PLANS.some(x => tgtKind(x) === 'del' && x.pairId === p.id));
+  if(!missing.length) return;
+  __tgtAutoBusy = true;
+  try{
+    for(const p of missing){ await tgtMirrorToDelivery(p); }
+    showToast('🚚 اتنسخ ' + missing.length + ' خطة لتارجت التسليم');
+    try{ if(document.getElementById('target-plans-list')) renderTargetPlansList(); }catch(e){}
+  } finally { __tgtAutoBusy = false; }
+}
 async function saveTargetPlan(){
   const from = document.getElementById('target-from').value;
   const to = document.getElementById('target-to').value;
   const hall = document.getElementById('target-hall').value;
   const hallManager = document.getElementById('target-hall-manager').value.trim();
   const hallTargetDeliveries = document.getElementById('target-hall-deliveries').value.trim();
+  const __dtMin = tgtDowntimeMin();
+  const downtime = __dtMin > 0 ? {h: Math.floor(__dtMin/60), m: __dtMin % 60} : null;
   if(!from || !to){ showToast('⚠️ حدد فترة التارجت من وإلى'); return; }
 
   const lines = pendingTargetLineIds.map(id => {
@@ -14577,26 +14732,36 @@ async function saveTargetPlan(){
       const qty = document.getElementById('trow-'+id+'-qty-'+i).value;
       const h = document.getElementById('trow-'+id+'-h-'+i).value;
       const m = document.getElementById('trow-'+id+'-m-'+i).value;
-      if(article || qty || h || m) rows.push({article, qty, h: Number(h)||0, m: Number(m)||0});
+      if(article || qty || h || m) rows.push({article, qty, h: Number(h)||0, m: Number(m)||0, ...tgtReadSt('trow-'+id+'-st-'+i)});
     }
     const lineTarget = Number(document.getElementById('target-line-total-input-'+id).value) || 0;
     const floorWork = Array.from({length:TARGET_WORK_ROWS}).map((_,i) => ({
       article: document.getElementById('target-floor-article-'+id+'-'+i).value,
-      qty: document.getElementById('target-floor-qty-'+id+'-'+i).value
+      qty: document.getElementById('target-floor-qty-'+id+'-'+i).value,
+      ...tgtReadSt('target-floor-st-'+id+'-'+i)
     })).filter(r=>r.article||r.qty);
     const lineWork = Array.from({length:TARGET_WORK_ROWS}).map((_,i) => ({
       article: document.getElementById('target-line-article-'+id+'-'+i).value,
-      qty: document.getElementById('target-line-qty-'+id+'-'+i).value
+      qty: document.getElementById('target-line-qty-'+id+'-'+i).value,
+      ...tgtReadSt('target-line-st-'+id+'-'+i)
     })).filter(r=>r.article||r.qty);
     return { line: lineNum, supervisor: document.getElementById('target-supervisor-'+id).value.trim(), lineTarget, rows, floorWork, lineWork };
   }).filter(l => l.line);
 
   if(!lines.length){ showToast('⚠️ لازم يكون في خط واحد على الأقل'); return; }
 
+  // تارجت التسليم: لو فيه خطة تسليم لنفس الصالة والفترة بالظبط (اتنسخت من الإنتاج) نحدّثها بدل ما نمنع الحفظ
+  if(TGT_MODE === 'del' && !editingTargetPlanId){
+    const same = TARGET_PLANS.find(p => tgtKind(p) === 'del' && p.hall === hall && p.from === from && p.to === to);
+    if(same){
+      if(!await uiConfirm('فيه خطة تسليم متسجلة لنفس الصالة والفترة (اتنسخت من الإنتاج). تحدّثها بالبيانات اللي كتبتها؟')){ showToast('↩️ الخطة ما اتحفظتش'); return; }
+      editingTargetPlanId = same.id;
+    }
+  }
   // ⛔ منع تكرار/تداخل التارجت: نفس الصالة + فترة متقاطعة + نفس رقم الخط في خطة تانية
   const overlapLines = new Set();
   TARGET_PLANS.forEach(p => {
-    if(p.id === editingTargetPlanId || p.hall !== hall) return;
+    if(p.id === editingTargetPlanId || p.hall !== hall || tgtKind(p) !== TGT_MODE) return;
     if(!(p.from <= to && p.to >= from)) return;
     (p.lines||[]).forEach(pl => { if(lines.some(l => Number(l.line) === Number(pl.line))) overlapLines.add(pl.line); });
   });
@@ -14616,20 +14781,25 @@ async function saveTargetPlan(){
     const idx = TARGET_PLANS.findIndex(p=>p.id===editingTargetPlanId);
     const __oldPlan = idx>-1 ? JSON.parse(JSON.stringify(TARGET_PLANS[idx])) : null;
     if(idx>-1) TARGET_PLANS[idx] = {...TARGET_PLANS[idx], hall, from, to, hallManager, hallTargetDeliveries, lines};
+    if(idx>-1){ if(downtime) TARGET_PLANS[idx].downtime = downtime; else delete TARGET_PLANS[idx].downtime; }
     editingTargetPlanId = null;
     await saveTargetPlanRecord(TARGET_PLANS[idx]);
     targetFormDirty = false; // اتحفظ فعليًا دلوقتي، مفيش داعي نمنع أي تحديث لحظي جاي بعد كده
     const __syncNote = idx > -1 ? await syncTargetEditDownstream(TARGET_PLANS[idx], __oldPlan) : '';
-    showToast('✅ اتحفظ التعديل على خطة التارجت' + __syncNote);
+    const __mirNote = (idx > -1 && TGT_MODE === 'prod') ? await tgtMirrorToDelivery(TARGET_PLANS[idx]) : '';
+    showToast('✅ اتحفظ التعديل على خطة ' + (TGT_MODE === 'del' ? 'تارجت التسليم' : 'التارجت') + __syncNote + __mirNote);
   } else {
     const newPlan = {
       id: 't'+Date.now()+Math.random().toString(36).slice(2,6),
-      hall, from, to, hallManager, hallTargetDeliveries, lines, enteredBy: currentUser.user, ts: new Date().toISOString()
+      hall, from, to, hallManager, hallTargetDeliveries, lines, enteredBy: currentUser.user, ts: new Date().toISOString(),
+      ...(TGT_MODE === 'del' ? {kind:'del'} : {}),
+      ...(downtime ? {downtime} : {})
     };
     TARGET_PLANS.push(newPlan);
     await saveTargetPlanRecord(newPlan);
     targetFormDirty = false;
-    showToast(`✅ اتحفظت خطة تارجت ${hall} من ${from} إلى ${to}`);
+    const __mirNote2 = TGT_MODE === 'prod' ? await tgtMirrorToDelivery(newPlan) : '';
+    showToast(`✅ اتحفظت خطة تارجت ${TGT_MODE === 'del' ? 'تسليم ' : ''}${hall} من ${from} إلى ${to}${__mirNote2}`);
   }
   renderTargetRegTab();
 }
@@ -14644,7 +14814,7 @@ function renderTargetPlansList(){
   const hall = (document.getElementById('tplist-hall') || document.getElementById('target-hall'))?.value;
   const from = (document.getElementById('tplist-from') || document.getElementById('target-from'))?.value;
   const to = (document.getElementById('tplist-to') || document.getElementById('target-to'))?.value;
-  let plans = [...TARGET_PLANS];
+  let plans = [...tgtPlansMode()];
   if(hall && hall !== '__ALL__') plans = plans.filter(p => p.hall === hall);
   if(from && to) plans = plans.filter(p => p.from <= to && p.to >= from);
   const sorted = plans.sort((a,b)=> (b.from).localeCompare(a.from));
@@ -14689,6 +14859,8 @@ function editTargetPlan(id){
   document.getElementById('target-hall').value = p.hall;
   document.getElementById('target-hall-manager').value = p.hallManager || '';
   document.getElementById('target-hall-deliveries').value = p.hallTargetDeliveries || '';
+  { const dt = p.downtime, on = document.getElementById('target-dt-on');
+    if(on){ on.checked = !!(dt && (dt.h || dt.m)); document.getElementById('target-dt-h').value = dt ? (dt.h || '') : ''; document.getElementById('target-dt-m').value = dt ? (dt.m || '') : ''; document.getElementById('target-dt-box').style.display = on.checked ? 'inline-flex' : 'none'; } }
 
   pendingTargetLineIds = [];
   const idsWithLineNums = p.lines.map(l => {
@@ -14705,17 +14877,20 @@ function editTargetPlan(id){
       document.getElementById('trow-'+lid+'-qty-'+i).value = r.qty||'';
       document.getElementById('trow-'+lid+'-h-'+i).value = r.h||'';
       document.getElementById('trow-'+lid+'-m-'+i).value = r.m||'';
+      { const se = document.getElementById('trow-'+lid+'-st-'+i); if(se){ se.value = r.st||''; se.dataset.v = se.value; } }
     });
     document.getElementById('target-line-total-input-'+lid).value = _src.lineTarget || '';
     (_src.floorWork||[]).forEach((r,i) => {
       if(i>=TARGET_WORK_ROWS) return;
       document.getElementById('target-floor-article-'+lid+'-'+i).value = r.article||'';
       document.getElementById('target-floor-qty-'+lid+'-'+i).value = r.qty||'';
+      { const se = document.getElementById('target-floor-st-'+lid+'-'+i); if(se){ se.value = r.st||''; se.dataset.v = se.value; } }
     });
     (_src.lineWork||[]).forEach((r,i) => {
       if(i>=TARGET_WORK_ROWS) return;
       document.getElementById('target-line-article-'+lid+'-'+i).value = r.article||'';
       document.getElementById('target-line-qty-'+lid+'-'+i).value = r.qty||'';
+      { const se = document.getElementById('target-line-st-'+lid+'-'+i); if(se){ se.value = r.st||''; se.dataset.v = se.value; } }
     });
     updateLineTimeTotal(lid);
   });
@@ -14724,10 +14899,12 @@ function editTargetPlan(id){
 }
 async function deleteTargetPlan(id){
   const p = TARGET_PLANS.find(x=>x.id===id);
-  const info = p ? `صالة ${p.hall} — من ${p.from} إلى ${p.to} (${(p.lines||[]).length} خط)` : 'الخطة دي';
+  const __mirrors = (p && tgtKind(p) === 'prod') ? TARGET_PLANS.filter(x => tgtKind(x) === 'del' && x.pairId === id) : [];
+  const info = (p ? `صالة ${p.hall} — من ${p.from} إلى ${p.to} (${(p.lines||[]).length} خط)` : 'الخطة دي') + (__mirrors.length ? ' (ونسختها في تارجت التسليم)' : '');
   if(!await uiConfirm(`⚠️ متأكد إنك عايز تمسح خطة التارجت دي؟\n${info}\n\nمينفعش تتراجع بعد الحذف، وده هيمسح معاها أي تنفيذ تارجت اتسجل عليها.`)) return;
   TARGET_PLANS = TARGET_PLANS.filter(p=>p.id!==id);
   await deleteTargetPlanRecord(id, p);
+  for(const m of __mirrors){ TARGET_PLANS = TARGET_PLANS.filter(x => x.id !== m.id); await deleteTargetPlanRecord(m.id, m); }
   showToast('🗑️ اتمسحت خطة التارجت');
   renderTargetPlansList();
 }
@@ -14785,7 +14962,7 @@ async function verifyTargetExecFromServer(){
   const hall = document.getElementById('tex-hall')?.value;
   let planIds = null;
   if(from && to){
-    let plans = TARGET_PLANS.filter(p => p.from <= to && p.to >= from);
+    let plans = tgtPlansMode().filter(p => p.from <= to && p.to >= from);
     if(hall && hall !== '__ALL__') plans = plans.filter(p=>p.hall===hall);
     planIds = new Set(plans.map(p=>p.id));
   }
@@ -14857,7 +15034,7 @@ function renderTargetTab(){
 
 /* دالة موحّدة لتجميع بيانات ملخص التارجت — يستخدمها العرض على الشاشة وطباعة الملخص مع بعض */
 function getTargetSummaryData(from, to, hall){
-  let plans = TARGET_PLANS.filter(p => p.from <= to && p.to >= from);
+  let plans = tgtPlansMode().filter(p => p.from <= to && p.to >= from);
   if(hall !== '__ALL__') plans = plans.filter(p=>p.hall===hall);
   if(!plans.length) return null;
 
@@ -14943,7 +15120,7 @@ function printTargetDetails(opts){
   let plans;
   if(opts && opts.plans){ plans = opts.plans; } // خطة جاهزة من الفورم (من غير حفظ)
   else {
-    plans = TARGET_PLANS.filter(p => p.from <= to && p.to >= from);
+    plans = tgtPlansMode().filter(p => p.from <= to && p.to >= from);
     if(hall !== '__ALL__') plans = plans.filter(p=>p.hall===hall);
   }
   if(!plans.length){ showToast('⚠️ مفيش خطط تارجت في الفترة دي عشان تتطبع'); return; }
@@ -14959,8 +15136,8 @@ function printTargetDetails(opts){
       const totalM = totalMinutes%60;
       const floorTotal = (l.floorWork||[]).reduce((s,w)=> s + normalizeNumber(w.qty||0), 0);
       const lineWorkTotal = (l.lineWork||[]).reduce((s,w)=> s + normalizeNumber(w.qty||0), 0);
-      const floorDetail = (l.floorWork||[]).map(w=>`${w.article||'-'} (${w.qty||0})`).join('، ');
-      const lineWorkDetail = (l.lineWork||[]).map(w=>`${w.article||'-'} (${w.qty||0})`).join('، ');
+      const floorDetail = (l.floorWork||[]).map(w=>`${w.article||'-'} (${w.qty||0})${tgtStText(w.st)}`).join('، ');
+      const lineWorkDetail = (l.lineWork||[]).map(w=>`${w.article||'-'} (${w.qty||0})${tgtStText(w.st)}`).join('، ');
       return `
         <div class="power-print-card target-card" style="flex:none;max-width:none;width:100%;">
           <table class="print-onepage target-print-table">
@@ -14969,7 +15146,7 @@ function printTargetDetails(opts){
               <tr><th>أرتيكل</th><th>العدد</th><th>ساعات</th><th>دقايق</th></tr>
             </thead>
             <tbody>
-              ${rows.length ? rows.map(r=>`<tr><td><b>${r.article||'-'}</b></td><td><b>${r.qty||'-'}</b></td><td>${r.h||0}</td><td>${r.m||0}</td></tr>`).join('') : '<tr><td colspan="4">مفيش</td></tr>'}
+              ${rows.length ? rows.map(r=>`<tr><td><b>${r.article||'-'}</b>${tgtStText(r.st)}</td><td><b>${r.qty||'-'}</b></td><td>${r.h||0}</td><td>${r.m||0}</td></tr>`).join('') : '<tr><td colspan="4">مفيش</td></tr>'}
               <tr class="total-row"><td colspan="2">إجمالي الوقت</td><td colspan="2"><b>${totalH} ساعة و${totalM} دقيقة</b></td></tr>
               <tr class="total-row"><td colspan="2">إجمالي عدد التارجت المطلوب للخط</td><td colspan="2"><b>${fmtNum(l.lineTarget||0)}</b></td></tr>
               ${floorTotal ? `<tr class="total-row"><td colspan="2">شغل الأرض (${fmtNum(floorTotal)})</td><td colspan="2" style="font-size:11px;font-weight:900;">${floorDetail}</td></tr>` : ''}
@@ -15051,9 +15228,9 @@ function readTargetFormPlanDraft(){
     const rows = [];
     for(let i=0;i<TARGET_ROWS;i++){
       const article = gv('trow-'+id+'-article-'+i), qty = gv('trow-'+id+'-qty-'+i), h = gv('trow-'+id+'-h-'+i), m = gv('trow-'+id+'-m-'+i);
-      if(article || qty || h || m) rows.push({article, qty, h: Number(h)||0, m: Number(m)||0});
+      if(article || qty || h || m) rows.push({article, qty, h: Number(h)||0, m: Number(m)||0, ...tgtReadSt('trow-'+id+'-st-'+i)});
     }
-    const work = (pre) => Array.from({length:TARGET_WORK_ROWS}).map((_,i) => ({ article: gv(pre+'-article-'+id+'-'+i), qty: gv(pre+'-qty-'+id+'-'+i) })).filter(r => r.article || r.qty);
+    const work = (pre) => Array.from({length:TARGET_WORK_ROWS}).map((_,i) => ({ article: gv(pre+'-article-'+id+'-'+i), qty: gv(pre+'-qty-'+id+'-'+i), ...tgtReadSt(pre+'-st-'+id+'-'+i) })).filter(r => r.article || r.qty);
     return {
       line: Number(gv('target-num-'+id)) || 0,
       supervisor: gv('target-supervisor-'+id).trim(),
@@ -15110,7 +15287,7 @@ function printTargetSummary(){
     </table>`;
 
   const periodLabel = hall === '__ALL__' ? `كل الصالات — من ${from} إلى ${to}` : `${hall} — من ${from} إلى ${to}`;
-  document.getElementById('print-rank-output').innerHTML = buildPrintLayout('MILANO SPORT SHOES — ملخص التارجت', periodLabel, bodyHtml);
+  document.getElementById('print-rank-output').innerHTML = buildPrintLayout('MILANO SPORT SHOES — ملخص ' + (TGT_MODE === 'del' ? 'تارجت التسليم' : 'التارجت'), periodLabel, bodyHtml);
   document.body.classList.add('print-rank-only');
   document.getElementById('print-rank-output').classList.add('landscape-mode');
   window.print();
@@ -15133,7 +15310,7 @@ function applyTargetFilter(){
     results.innerHTML = `<div class="empty-state">🔒 تفاصيل التارجت متاحة لصالتك (${currentUser.hall}) بس. لملخص إجمالي كل الصالات استخدم زرار "📋 ملخص التارجت".</div>`;
     return;
   }
-  let plans = TARGET_PLANS.filter(p => p.from <= to && p.to >= from);
+  let plans = tgtPlansMode().filter(p => p.from <= to && p.to >= from);
   if(hall !== '__ALL__') plans = plans.filter(p=>p.hall===hall);
   if(!plans.length){ results.innerHTML = '<div class="empty-state">مفيش خطط تارجت في الفترة دي.</div>'; return; }
   plans = sortByHallOrder(plans, p => p.hall);   // A B C D E G
@@ -15312,7 +15489,7 @@ function execJardDelivered(plan){
 function execNextPlan(plan){
   let best = null;
   (TARGET_PLANS||[]).forEach(p => {
-    if(!p || p.id===plan.id || p.hall!==plan.hall || !p.from) return;
+    if(!p || p.id===plan.id || p.hall!==plan.hall || !p.from || tgtKind(p)!==tgtKind(plan)) return;
     if(p.from > plan.from && (!best || p.from < best.from)) best = p;
   });
   return best;
@@ -15489,6 +15666,7 @@ function renderExecLineCard(plan, l, execLine){
       <tr data-item="${it.id}">
         <td style="text-align:right;">
           ${canEdit && !it.done ? `<input type="text" value="${it.article||''}" onchange="editExecItemField('${plan.id}',${l.line},'${it.id}','article',this.value)">` : `<b>${it.article||'-'}</b>`}
+          ${tgtStBadge(plan, l.line, it)}
         </td>
         <td>${canEdit && !it.done ? `<input type="text" value="${it.qty||''}" onchange="editExecItemField('${plan.id}',${l.line},'${it.id}','qty',this.value)">` : (it.qty||'-')}</td>
         <td>${canEdit && !it.done ? `<input type="text" value="${it.baseTime||''}" placeholder="مثال 6:50" onchange="editExecItemField('${plan.id}',${l.line},'${it.id}','baseTime',this.value)">` : (it.baseTime||'-')}</td>
@@ -15747,7 +15925,7 @@ function applyTargetExecFilter(){
     results.innerHTML = `<div class="empty-state">🔒 تنفيذ التارجت متاح لصالتك (${currentUser.hall}) بس.</div>`;
     return;
   }
-  let plans = TARGET_PLANS.filter(p => p.from <= to && p.to >= from);
+  let plans = tgtPlansMode().filter(p => p.from <= to && p.to >= from);
   if(hall !== '__ALL__') plans = plans.filter(p=>p.hall===hall);
   if(!plans.length){ results.innerHTML = '<div class="empty-state">مفيش خطط تارجت في الفترة دي عشان تتابعها.</div>'; return; }
   results.innerHTML = plans.map(p => renderTargetExecPlan(p)).join('<div style="height:2px;background:var(--line);margin:16px 0;"></div>');
@@ -15818,7 +15996,7 @@ function printTargetExecDetails(){
     showToast(`🔒 تنفيذ التارجت متاح لصالتك (${currentUser.hall}) بس`);
     return;
   }
-  let plans = TARGET_PLANS.filter(p => p.from <= to && p.to >= from);
+  let plans = tgtPlansMode().filter(p => p.from <= to && p.to >= from);
   if(hall !== '__ALL__') plans = plans.filter(p=>p.hall===hall);
   if(!plans.length){ showToast('⚠️ مفيش بيانات تنفيذ للطباعة'); return; }
 
@@ -18230,11 +18408,11 @@ input[type="date"]::-webkit-datetime-edit-text{ direction:ltr; unicode-bidi:isol
       if(group === 'hall' && typeof HALLS !== 'undefined') out.push(...HALLS);
       if(group === 'supervisor'){
         if(typeof JARD !== 'undefined') JARD.forEach(s => (s.lines||[]).forEach(l => l.supervisor && out.push(l.supervisor)));
-        if(typeof TARGET_PLANS !== 'undefined') TARGET_PLANS.forEach(p => (p.lines||[]).forEach(l => l.supervisor && out.push(l.supervisor)));
+        if(typeof TARGET_PLANS !== 'undefined') tgtPlansProd().forEach(p => (p.lines||[]).forEach(l => l.supervisor && out.push(l.supervisor)));
       }
       if(group === 'article'){
         if(typeof JARD !== 'undefined') JARD.forEach(s => (s.lines||[]).forEach(l => (l.articles||[]).forEach(a => a.code && out.push(a.code))));
-        if(typeof TARGET_PLANS !== 'undefined') TARGET_PLANS.forEach(p => (p.lines||[]).forEach(l => (l.rows||[]).forEach(r => r.article && out.push(r.article))));
+        if(typeof TARGET_PLANS !== 'undefined') tgtPlansProd().forEach(p => (p.lines||[]).forEach(l => (l.rows||[]).forEach(r => r.article && out.push(r.article))));
       }
     }catch(e){}
     return out;
@@ -19627,7 +19805,7 @@ html body .rowcard:focus-within, html body .op-row:focus-within, html body .user
     jard:   { arr:function(){ return JARD; }, listId:'jard-sessions-list', ids:{hall:['jlist-hall','jard-hall'], from:['jlist-from','jard-from'], to:['jlist-to','jard-to']},
               edit:'editJardSession', del:'deleteJardSession', can:function(){ return typeof jardCanEdit==='function' && jardCanEdit(); },
               save:function(items){ return saveJard(); }, noun:'جرد' },
-    target: { arr:function(){ return TARGET_PLANS; }, listId:'target-plans-list', ids:{hall:['tplist-hall','target-hall'], from:['tplist-from','target-from'], to:['tplist-to','target-to']},
+    target: { arr:function(){ return tgtPlansMode(); }, listId:'target-plans-list', ids:{hall:['tplist-hall','target-hall'], from:['tplist-from','target-from'], to:['tplist-to','target-to']},
               edit:'editTargetPlan', del:'deleteTargetPlan', can:function(){ return typeof targetCanEdit==='function' && targetCanEdit(); },
               save:function(items){ return items.reduce(function(p,it){ return p.then(function(){ return saveTargetPlanRecord(it); }); }, Promise.resolve()); }, noun:'تارجت' }
   };
