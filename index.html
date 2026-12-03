@@ -15118,6 +15118,17 @@ function printTargetAllHalls(){
   printTargetDetails({ from, to, hall: hallLocked || '__ALL__' });
 }
 
+/* تحذير "الخط اتعدى سعته" للطباعة (تارجت التسليم بس): نفس صيغة شاشة التسجيل، بس محسوب من الخطة المحفوظة (السعة 52:30 - العطل المسجّل في الخطة) */
+function tgtOverCapWarnHtml(p, totalMinutes){
+  if(tgtKind(p) !== 'del') return '';
+  const dt = p.downtime ? Math.round((Number(p.downtime.h)||0)*60 + (Number(p.downtime.m)||0)) : 0;
+  const cap = Math.max(0, TGT_DEL_CAPACITY_MIN - dt);
+  const over = totalMinutes - cap;
+  if(over <= 0) return '';
+  const capLabel = Math.floor(cap/60) + ' ساعة' + (cap%60 ? ' و' + (cap%60) + ' دقيقة' : '') + (dt ? ' (بعد خصم عطل ' + minutesToHM(dt) + ')' : '');
+  return `<tr class="total-row tgt-over-row"><td colspan="4" style="color:#b00020;font-weight:900;">⚠️ الخط اتعدى سعته (${capLabel}) بـ ${Math.floor(over/60)} ساعة و${over%60} دقيقة</td></tr>`;
+}
+
 function printTargetDetails(opts){
   // بدون opts: بتقرأ فلاتر شاشة العرض (tf-*) زي الأول. مع opts: بتستخدم القيم الجاهزة (من شاشة التسجيل)
   const from = opts ? opts.from : document.getElementById('tf-from').value;
@@ -15160,6 +15171,7 @@ function printTargetDetails(opts){
             <tbody>
               ${rows.length ? rows.map(r=>`<tr><td><b>${r.article||'-'}</b>${tgtStText(r.st)}</td><td><b>${r.qty||'-'}</b></td><td>${r.h||0}</td><td>${r.m||0}</td></tr>`).join('') : '<tr><td colspan="4">مفيش</td></tr>'}
               <tr class="total-row"><td colspan="2">إجمالي الوقت</td><td colspan="2"><b>${totalH} ساعة و${totalM} دقيقة</b></td></tr>
+              ${tgtOverCapWarnHtml(p, totalMinutes)}
               <tr class="total-row"><td colspan="2">إجمالي عدد التارجت المطلوب للخط</td><td colspan="2"><b>${fmtNum(l.lineTarget||0)}</b></td></tr>
               ${floorTotal ? `<tr class="total-row"><td colspan="2">شغل الأرض (${fmtNum(floorTotal)})</td><td colspan="2" style="font-size:11px;font-weight:900;">${floorDetail}</td></tr>` : ''}
               ${lineWorkTotal ? `<tr class="total-row"><td colspan="2">شغل الخط (${fmtNum(lineWorkTotal)})</td><td colspan="2" style="font-size:11px;font-weight:900;">${lineWorkDetail}</td></tr>` : ''}
@@ -15250,8 +15262,10 @@ function readTargetFormPlanDraft(){
       rows, floorWork: work('target-floor'), lineWork: work('target-line')
     };
   }).filter(l => l.line);
+  const __dt = tgtDowntimeMin();
   return { id:'draft', hall: hall || '—', from: from || '—', to: to || '—',
-    hallManager: gv('target-hall-manager').trim(), hallTargetDeliveries: gv('target-hall-deliveries').trim(), lines };
+    hallManager: gv('target-hall-manager').trim(), hallTargetDeliveries: gv('target-hall-deliveries').trim(), lines,
+    ...(TGT_MODE === 'del' ? {kind:'del'} : {}), ...(__dt > 0 ? {downtime:{h:Math.floor(__dt/60), m:__dt%60}} : {}) };
 }
 /* طباعة تفاصيل التارجت من فورم التسجيل مباشرة — من غير ما تحتاج تحفظ الأول */
 function printTargetDetailsFromReg(){
