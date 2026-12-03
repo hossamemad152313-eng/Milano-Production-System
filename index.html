@@ -13954,7 +13954,7 @@ function updateLineTimeTotal(lineId){
       remainingText = `⏳ لسه فاضلك ${Math.floor(remaining/60)} ساعة و${remaining%60} دقيقة من أصل ${tgtCapLabel()} — تقدر تحط أرتيكلات تانية`;
       remainingColor = remaining < 180 ? 'var(--amber-dark)' : 'var(--muted)';
     } else {
-      remainingText = `⚠️ الخط اتعدى سعته الأسبوعية بـ ${Math.floor(-remaining/60)} ساعة و${(-remaining)%60} دقيقة`;
+      remainingText = `⚠️ الخط اتعدى سعته (${tgtCapLabel()}) بـ ${Math.floor(-remaining/60)} ساعة و${(-remaining)%60} دقيقة`;
       remainingColor = 'var(--red)';
     }
     el.innerHTML = `عدد الأرتيكلات المكتوبة: ${articleCount} — إجمالي الوقت المكتوب: ${usedH} ساعة و${usedM} دقيقة — إجمالي تارجت الخط: ${fmtNum(lineTarget)}<br><span style="color:${remainingColor};font-weight:700;">${remainingText}</span>`;
@@ -15022,10 +15022,9 @@ function renderTargetTab(){
           <button type="button" class="apply-btn tg-ico" style="margin-top:0;background:#1e1e22;" title="ملخص التارجت" aria-label="ملخص التارجت" onclick="renderTargetSummary()">📋</button>
           <button type="button" class="apply-btn tg-ico" style="margin-top:0;background:#3a3a40;" title="اطبع الملخص" aria-label="اطبع الملخص" onclick="renderAndPrintTargetSummary()">🖨️</button>
           <button type="button" class="apply-btn tg-ico" style="margin-top:0;background:#B3541E;" title="اطبع تفاصيل التارجت" aria-label="اطبع تفاصيل التارجت" onclick="printTargetDetails()">🧾</button>
-          <button type="button" class="apply-btn tg-ico" style="margin-top:0;background:#6b6b73;" title="شرح الأزرار" aria-label="شرح الأزرار" onclick="var n=document.getElementById('tg-note');n.hidden=!n.hidden;">ℹ️</button>
+          <button type="button" class="apply-btn tg-ico" style="margin-top:0;background:#7a1f1f;" title="اطبع تفاصيل التارجت لكل الصالات (ورقة لكل صالة بالترتيب A→G)" aria-label="اطبع تفاصيل التارجت لكل الصالات" onclick="printTargetAllHalls()">🗂️</button>
         </div>
       </div>
-      <div class="data-note tg-note" id="tg-note" hidden>📋 ملخص التارجت · 🖨️ اطبع الملخص · 🧾 اطبع تفاصيل التارجت.</div>
     </div>
     <div id="target-results"><div class="empty-state">🔎 حدد من تاريخ وإلى تاريخ عشان تشوف التارجت.</div></div>
     <div id="target-summary" style="margin-top:14px;"></div>
@@ -15104,6 +15103,19 @@ function renderTargetSummary(){
     ${totalsHtml}
   `;
 
+}
+
+/* طباعة تفاصيل التارجت لكل الصالات (إنتاج أو تسليم حسب الوضع الحالي): ورقة لكل صالة بالترتيب A B C D E G، من غير ما تحتاج تختار "كل الصالات" */
+function printTargetAllHalls(){
+  const from = document.getElementById('tf-from').value;
+  const to = document.getElementById('tf-to').value;
+  if(!from || !to){ showToast('⚠️ حدد من تاريخ وإلى تاريخ الأول'); return; }
+  const hallLocked = (currentUser.hall && !userSeesAllHalls()) ? currentUser.hall : null;
+  const inPeriod = tgtPlansMode().filter(p => p.from <= to && p.to >= from);
+  const missing = (hallLocked ? [hallLocked] : HALLS).filter(h => !inPeriod.some(p => p.hall === h));
+  if(!inPeriod.length || (hallLocked && missing.length)){ showToast('⚠️ مفيش خطط تارجت في الفترة دي عشان تتطبع'); return; }
+  if(missing.length) showToast('ℹ️ مفيش تارجت في الفترة دي لـ: ' + missing.join('، '));
+  printTargetDetails({ from, to, hall: hallLocked || '__ALL__' });
 }
 
 function printTargetDetails(opts){
@@ -20119,7 +20131,9 @@ html body .rowcard:focus-within, html body .op-row:focus-within, html body .user
     + 'html body:not(#_a):not(#_b):not(#_c):not(#_d) #jard-dashboard .jd-i.jd-nm input{width:100% !important}'
     + 'html body:not(#_a):not(#_b):not(#_c):not(#_d) #jard-dashboard .jd-clear{flex:0 0 24px !important;width:24px !important;height:24px !important}'
     + 'html body:not(#_a):not(#_b):not(#_c):not(#_d) #jard-dashboard .card-box.filters.jd-compact .jd-acts .apply-btn{flex:0 0 32px !important;width:32px !important;min-width:32px !important;height:30px !important;min-height:30px !important;font-size:14px !important}'
-    + '.pm-pick{display:flex;align-items:center;gap:4px}.pm-pick select{padding:6px 8px;border-radius:8px;border:1px solid #444;background:#fff;color:#111;font-weight:700;font-size:12px}';
+    + '.pm-pick{display:flex;align-items:center;gap:4px}.pm-pick select{border-radius:999px !important;border:1px solid var(--line) !important;background:#fbfafa;color:#111;font-weight:700;font-size:12px;text-align:center;text-align-last:center}'
+    + '.pm-pick select:focus{outline:none;border-color:var(--amber) !important;box-shadow:0 0 0 3px rgba(227,30,36,.15);background:#fff}'
+    + 'html body #jard-dashboard .jd-cmp .jd-i.pm-pick select{background:#fff !important;border:1.5px solid #e3a3a6 !important;color:#2a1214}';
   document.head.appendChild(css);
 })();
 </script>
