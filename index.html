@@ -11207,6 +11207,7 @@ function renderJardRegTab(){
 
     <div class="btn-row">
     <div id="jard-missing-print-btns" style="display:contents;">
+      <button data-tb="print" data-tb-label="🖨️ تفاصيل الجرد" class="apply-btn" style="background:#8a8a93;padding:6px 14px;font-size:12px;" onclick="printJardFlatTable()">🖨️ تفاصيل الجرد</button>
       <button data-tb="print" data-tb-label="🖨️ ناقص الهالك" class="apply-btn" style="background:#8a8a93;padding:6px 14px;font-size:12px;" onclick="printJardMissingHalak()">🖨️ اطبع ناقص الهالك</button>
       <button data-tb="print" data-tb-label="🖨️ ناقص الإصلاح" class="apply-btn" style="background:#8a8a93;padding:6px 14px;font-size:12px;" onclick="printJardMissingEslah()">🖨️ اطبع ناقص الإصلاح</button>
     </div>
@@ -12357,6 +12358,43 @@ function collectJardFlatRows(){
   }
   return rows;
 }
+/* ضمان ورقة واحدة: بنقيس ارتفاع الجدول الفعلي ونختار أكبر تكبير (لحد الحد الأقصى cap) يدخل في المساحة المتاحة للورقة.
+   بنقيس الجدول لوحده (مش الهيدر) لأن اللوجو بيتقاس على الشاشة أكبر من حجمه في الطباعة الفعلية.
+   opts.portrait = true للطباعة بالطول (تفاصيل الجرد)، وإلا عرضي (ناقص الهالك / ناقص الإصلاح). */
+function jardPrintFit(title, periodText, layouts, prefixHtml, opts){
+  opts = opts || {};
+  const portrait = !!opts.portrait;
+  const out = document.getElementById('print-rank-output');
+  out.innerHTML = buildPrintLayout(title, periodText, (prefixHtml || '') + '<div id="jfit-grid" class="power-print-grid jard-missing-grid" style="flex-wrap:nowrap;align-items:flex-start;gap:8px;break-inside:auto;page-break-inside:auto;margin-bottom:0;"></div>');
+  document.body.classList.add('print-rank-only');
+  out.classList.add('hp-compact-print');
+  if(!portrait) out.classList.add('landscape-mode');
+  const prevStyle = out.getAttribute('style');
+  // بنظهره برّه الشاشة بعرض الورقة المطبوعة (A4 - هوامش ١٠مم) عشان نقيس الجدول بمقاسه الحقيقي
+  out.style.cssText = 'display:block;position:fixed;left:-10000px;top:0;visibility:hidden;width:' + (portrait ? 718 : 1047) + 'px;';
+  const grid = out.querySelector('#jfit-grid');
+  const GRID_H = portrait ? 900 : 610;   /* أقصى ارتفاع للجدول بعد خصم الهيدر والهوامش */
+  const fits = z => { grid.style.zoom = z; return grid.getBoundingClientRect().height <= GRID_H; };
+  let best = null;
+  layouts.forEach(l => {
+    grid.innerHTML = l.html;
+    let z = l.cap;
+    if(!fits(z)){
+      let lo = 0.2, hi = z;
+      for(let i=0;i<16;i++){ const mid = (lo+hi)/2; if(fits(mid)) lo = mid; else hi = mid; }
+      z = lo * 0.98;
+    }
+    if(!best || z > best.z + 0.01) best = {html:l.html, z};
+  });
+  grid.innerHTML = best.html;
+  grid.style.zoom = best.z.toFixed(3);
+  if(prevStyle === null) out.removeAttribute('style'); else out.setAttribute('style', prevStyle);
+  window.print();
+  setTimeout(()=>{
+    document.body.classList.remove('print-rank-only');
+    out.classList.remove('landscape-mode', 'hp-compact-print');
+  }, 800);
+}
 function printJardMissingField(fieldKey, fieldLabel, printTitle){
   const hall = document.getElementById('jard-hall').value;
   const from = document.getElementById('jard-from').value;
@@ -12364,7 +12402,7 @@ function printJardMissingField(fieldKey, fieldLabel, printTitle){
   const rows = collectJardFlatRows().filter(r => r[fieldKey] === '' || r[fieldKey]===undefined || r[fieldKey]===null);
   if(!rows.length){ showToast(`✅ كل الأرتيكلات مسجلها ${fieldLabel}`); return; }
 
-  // تجميع الأرتيكلات الناقصة في كارت لكل خط، بنفس ستايل قوة الصالة/السهر (كروت مجمّعة في صفحة واحدة لاند سكيب)
+  // تجميع الأرتيكلات الناقصة في كارت لكل خط
   const lineMap = new Map();
   rows.forEach(r => {
     const key = r.line || '-';
@@ -12392,12 +12430,11 @@ function printJardMissingField(fieldKey, fieldLabel, printTitle){
     const z = Math.min(AVAIL_H / h, AVAIL_W / (cols*MIN_CARD_W), MAX_ZOOM);
     if(!best || z > best.z + 0.02) best = {cols, z, arr};
   }
-  const zoom = Math.max(0.35, best.z * 0.96).toFixed(3);
-
+  const zoom = Math.max(0.35, best.z * 0.96);
   const cardHtml = line => {
     const items = lineMap.get(line);
     return `
-      <div class="power-print-card hp-print-card" style="flex:none;max-width:none;width:100%;">
+      <div class="power-print-card hp-print-card" style="flex:none;max-width:none;width:100%;break-inside:auto;page-break-inside:auto;">
         <table class="print-onepage hp-print-table">
           <thead>
             <tr><th colspan="3">خط ${line}</th></tr>
@@ -12410,19 +12447,43 @@ function printJardMissingField(fieldKey, fieldLabel, printTitle){
       </div>`;
   };
   const cardsHtml = best.arr.map(c => `<div style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:${GAP}px;">${c.items.map(cardHtml).join('')}</div>`).join('');
-
-  const body = `<div class="power-print-grid jard-missing-grid" style="zoom:${zoom};flex-wrap:nowrap;break-inside:auto;page-break-inside:auto;margin-bottom:0;">${cardsHtml}</div>`;
-  document.getElementById('print-rank-output').innerHTML = buildPrintLayout(printTitle, `${hall} — من ${from} إلى ${to}`, body);
-  document.body.classList.add('print-rank-only');
-  document.getElementById('print-rank-output').classList.add('landscape-mode', 'hp-compact-print');
-  window.print();
-  setTimeout(()=>{
-    document.body.classList.remove('print-rank-only');
-    document.getElementById('print-rank-output').classList.remove('landscape-mode', 'hp-compact-print');
-  }, 800);
+  jardPrintFit(printTitle, `${hall} — من ${from} إلى ${to}`, [{html:cardsHtml, cap:zoom}]);
 }
 function printJardMissingHalak(){ printJardMissingField('halak','الهالك','MILANO SPORT SHOES — أرتيكلات ناقصة الهالك'); }
 function printJardMissingEslah(){ printJardMissingField('eslah','الإصلاح','MILANO SPORT SHOES — أرتيكلات ناقصة الإصلاح'); }
+
+/* طباعة جدول تسجيل الجرد نفسه (خط / أرتيكل / الكمية / هالك / إصلاح) من جوه شاشة التسجيل، بالقيم الحالية حتى لو لسه ما اتحفظتش. بالطول وعلى ورقة واحدة */
+function printJardFlatTable(){
+  const hall = document.getElementById('jard-hall').value;
+  const from = document.getElementById('jard-from').value;
+  const to = document.getElementById('jard-to').value;
+  const rows = collectJardFlatRows();
+  if(!rows.length){ showToast('⚠️ تفاصيل الجرد فاضية، مفيش حاجة تتطبع'); return; }
+  const esc = v => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const blockHtml = (chunk, start) => `
+    <div class="power-print-card hp-print-card" style="flex:1 1 0;min-width:0;max-width:none;break-inside:auto;page-break-inside:auto;">
+      <table class="print-onepage hp-print-table jdt-tbl">
+        <thead>
+          <tr><th colspan="6">${esc(hall)}</th></tr>
+          <tr><th>#</th><th>خط</th><th>أرتيكل</th><th>الكمية</th><th>هالك</th><th>إصلاح</th></tr>
+        </thead>
+        <tbody>
+          ${chunk.map((r,i)=>`<tr><td>${start+i+1}</td><td>${esc(r.line)}</td><td><b>${esc(r.code)||'-'}</b></td><td>${esc(r.qty)}</td><td>${esc(r.halak)}</td><td>${esc(r.eslah)}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+  // ورقة بالطول: جدول واحد أو جدولين جنب بعض؛ بيتختار الأكبر تكبيرًا (مع حد أدنى لعرض الجدول عشان الأعمدة ماتتزنقش)
+  const AVAIL_W = 690, MIN_BLOCK_W = 260, MAX_ZOOM = 2.6;
+  const layouts = [];
+  for(let blocks=1; blocks<=Math.min(2, rows.length); blocks++){
+    const per = Math.ceil(rows.length / blocks);
+    let html = '';
+    for(let b=0; b<blocks; b++) html += blockHtml(rows.slice(b*per, (b+1)*per), b*per);
+    layouts.push({html, cap: Math.min(MAX_ZOOM, AVAIL_W / (blocks*MIN_BLOCK_W))});
+  }
+  const fix = `<style>#print-rank-output table.jdt-tbl th, #print-rank-output table.jdt-tbl td{padding:0 4px !important;height:15px !important;line-height:15px !important;font-size:9px !important;box-sizing:border-box !important;white-space:nowrap !important;}#print-rank-output table.jdt-tbl thead th{height:18px !important;line-height:18px !important;}#print-rank-output table.jdt-tbl tr{height:15px !important;}</style>`;
+  jardPrintFit('MILANO SPORT SHOES — تفاصيل الجرد', `${hall} — من ${from} إلى ${to}`, layouts, fix, {portrait:true});
+}
 /* ===== شكل موحّد لكل قوائم الملفات (جرد/تارجت/أداء/قوة/سجلات): كارت لكل مجموعة (صالة أو شهر) وجواه ملفات صغيرة ===== */
 function jfGroup(arr, keyFn){ const m = new Map(); arr.forEach((x,i) => { const k = keyFn(x,i); if(!m.has(k)) m.set(k, []); m.get(k).push({x,i}); }); return [...m]; }
 function jfRow(click, name, sub, editFn, delFn){
@@ -12585,13 +12646,13 @@ function renderJardDashboardFilters(){
     <div class="card-box filters jd-compact">
       <div class="jd-row jd-row1">
         <div class="jd-g jd-main">
-          <span class="jd-tag">📅 فترة أولى</span>
+          <span class="jd-tag">📅 فترة 1</span>
           <label class="jd-i"><span>من</span><input type="date" id="jf-from"></label>
           <label class="jd-i"><span>إلى</span><input type="date" id="jf-to"></label>
           <label class="jd-i jd-h"><select id="jf-hall" title="الصالة" ${hallLocked?'disabled':''}>${hallOptions}</select></label>
         </div>
         <div class="jd-g jd-cmp">
-          <span class="jd-tag">⚖️ فترة تانية</span>
+          <span class="jd-tag">⚖️ فترة 2</span>
           <label class="jd-i"><span>من</span><input type="date" id="jf-cmp-from"></label>
           <label class="jd-i"><span>إلى</span><input type="date" id="jf-cmp-to"></label>
           <label class="jd-i jd-nm"><input type="text" id="jf-lbl1" placeholder="اسم ف1" title="اسم الفترة 1"></label>
@@ -20199,7 +20260,20 @@ html body .rowcard:focus-within, html body .op-row:focus-within, html body .user
     + 'html body:not(#_a):not(#_b):not(#_c):not(#_d) #jard-dashboard .card-box.filters.jd-compact .jd-acts .apply-btn{flex:0 0 32px !important;width:32px !important;min-width:32px !important;height:30px !important;min-height:30px !important;font-size:14px !important}'
     + '.pm-pick{display:flex;align-items:center;gap:4px}.pm-pick select{border-radius:999px !important;border:1px solid var(--line) !important;background:#fbfafa;color:#111;font-weight:700;font-size:12px;text-align:center;text-align-last:center}'
     + '.pm-pick select:focus{outline:none;border-color:var(--amber) !important;box-shadow:0 0 0 3px rgba(227,30,36,.15);background:#fff}'
-    + 'html body #jard-dashboard .jd-cmp .jd-i.pm-pick select{background:#fff !important;border:1.5px solid #e3a3a6 !important;color:#2a1214}';
+    + 'html body #jard-dashboard .jd-cmp .jd-i.pm-pick select{background:#fff !important;border:1.5px solid #e3a3a6 !important;color:#2a1214}'
+    /* موبايل: فترة 1 (٤ خانات) في صف، فترة 2 (الخانات + ×) في صف، والأيقونات في صف تحتهم */
+    + '@media (max-width:700px){'
+    + 'html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #jard-dashboard .jd-row{flex-wrap:wrap !important;gap:4px !important}'
+    + 'html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #jard-dashboard .jd-main, html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #jard-dashboard .jd-cmp{flex:1 1 100% !important;flex-wrap:nowrap !important;overflow-x:auto !important;width:100% !important;box-sizing:border-box !important;gap:3px !important;scrollbar-width:none}'
+    + 'html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #jard-dashboard .jd-tag{flex:0 0 auto !important;margin-inline-end:2px}'
+    + 'html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #jard-dashboard .jd-i{flex:1 1 0 !important;min-width:0 !important;gap:2px !important}'
+    + 'html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #jard-dashboard .jd-i > span{font-size:9px !important}'
+    + 'html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #jard-dashboard .jd-i input, html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #jard-dashboard .jd-i select{width:100% !important;min-width:0 !important;height:28px !important;min-height:28px !important;padding:0 2px !important;font-size:9.5px !important}'
+    + 'html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #jard-dashboard .jd-i input[type=date], html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #jard-dashboard .jd-i select#jf-hall, html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #jard-dashboard .jd-i.pm-pick select{flex:1 1 auto !important;width:100% !important;min-width:0 !important}'
+    + 'html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #jard-dashboard .jd-clear{flex:0 0 24px !important;width:24px !important;height:24px !important}'
+    + 'html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #jard-dashboard .jd-acts{flex:1 1 100% !important;justify-content:space-between !important;gap:4px !important}'
+    + 'html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #jard-dashboard .card-box.filters.jd-compact .jd-acts .apply-btn{flex:1 1 0 !important;width:auto !important;min-width:0 !important}'
+    + '}';
   document.head.appendChild(css);
 })();
 </script>
